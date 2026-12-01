@@ -28,8 +28,10 @@ namespace SFA.DAS.Roatp.Api.UnitTests.Controllers
             var userId = "userId";
             var userDisplayName = "userDisplayName";
 
-
             var mediatorMock = new Mock<IMediator>();
+            mediatorMock
+                .Setup(m => m.Send(It.IsAny<PatchProviderCommand>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ValidatedResponse<Unit>(Unit.Value));
             var sut = new ProviderEditController(mediatorMock.Object, Mock.Of<ILogger<ProviderEditController>>());
 
             var result = await sut.PatchProvider(ukprn, request, userId, userDisplayName);
@@ -37,6 +39,28 @@ namespace SFA.DAS.Roatp.Api.UnitTests.Controllers
             (result as NoContentResult).Should().NotBeNull();
 
             mediatorMock.Verify(m => m.Send(It.Is<PatchProviderCommand>(c => c.Ukprn == ukprn), It.IsAny<CancellationToken>()));
+        }
+
+        [Test]
+        public async Task PatchProvider_WhenValidationFails_ReturnsBadRequest()
+        {
+            var ukprn = 10000001;
+            var request = new JsonPatchDocument<PatchProvider>();
+            var userId = "userId";
+            var userDisplayName = "userDisplayName";
+
+            var mediatorMock = new Mock<IMediator>();
+            mediatorMock
+                .Setup(m => m.Send(It.IsAny<PatchProviderCommand>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ValidatedResponse<Unit>(
+                [
+                    new FluentValidation.Results.ValidationFailure("MarketingInfo", "Must contain only valid characters")
+                ]));
+            var sut = new ProviderEditController(mediatorMock.Object, Mock.Of<ILogger<ProviderEditController>>());
+
+            var result = await sut.PatchProvider(ukprn, request, userId, userDisplayName);
+
+            (result as BadRequestObjectResult).Should().NotBeNull();
         }
 
         [Test, MoqAutoData]

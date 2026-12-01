@@ -29,7 +29,7 @@ public class PatchProviderCommandHandler : IRequestHandler<PatchProviderCommand,
 
         if (provider == null)
         {
-            _logger.LogError("PatchProvider: Provider not found for ukprn: {ukprn}", command.Ukprn);
+            _logger.LogError("PatchProvider: Provider not found for Ukprn: {Ukprn}", command.Ukprn);
             throw new InvalidOperationException($"PatchProvider: Provider not found for ukprn: {command.Ukprn}");
         }
 

@@ -29,13 +29,15 @@ public class ProviderEditController : ActionResponseControllerBase
         _logger = logger;
     }
 
-    [Route("{ukprn}")]
     [HttpPatch]
+    [Route("{ukprn}")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> PatchProvider([FromRoute] int ukprn, [FromBody] JsonPatchDocument<PatchProvider> request, [FromQuery] string userId, [FromQuery] string userDisplayName)
     {
         _logger.LogInformation("Inner API: Request to patch provider for ukprn: {Ukprn}", ukprn);
 
-        await _mediator.Send(new PatchProviderCommand
+        var response = await _mediator.Send(new PatchProviderCommand
         {
             Ukprn = ukprn,
             UserId = userId,
@@ -43,7 +45,7 @@ public class ProviderEditController : ActionResponseControllerBase
             Patch = request
         });
 
-        return NoContent();
+        return GetNoContentResponse(response);
     }
 
     [HttpPost]
