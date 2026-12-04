@@ -38,7 +38,7 @@ namespace SFA.DAS.Roatp.Application.Providers.Commands.PatchProvider
             RuleFor(c => c.MarketingInfo)
                 .NotEmpty()
                 .MaximumLength(750)
-                .Matches(Constants.RegularExpressions.ValidCharactersRegex)
+                .Matches(Constants.RegularExpressions.ProviderDescriptionValidCharactersRegex)
                 .When(c => !string.IsNullOrWhiteSpace(c.MarketingInfo), ApplyConditionTo.CurrentValidator)
                 .WithMessage(ValidationMessages.InvalidCharactersErrorMessage)
                 .When(c => c.IsPresentMarketingInfo);

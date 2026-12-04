@@ -135,10 +135,20 @@ public class PatchProviderCommandValidatorTests
         PatchProviderCommandValidator.PatchOperationContainsUnavailableOperationErrorMessage.Should().Be(result.Errors[0].ErrorMessage);
     }
 
-    [TestCase(TestHelper.Constants.AllowedSpecialCharacters, true)]
-    [TestCase("<", false)]
-    [TestCase(":", false)]
+    [TestCase("Backed by over 40 years' experience, Fareport helps employers. Lunch and Learn sessions.", true)]
+    [TestCase("Provider description with comma, apostrophe' and colon:", true)]
+    [TestCase("@", false)]
+    [TestCase("#", false)]
+    [TestCase("$", false)]
+    [TestCase("^", false)]
     [TestCase("=", false)]
+    [TestCase("+", false)]
+    [TestCase("/", false)]
+    [TestCase("\\", false)]
+    [TestCase("<", false)]
+    [TestCase(">", false)]
+    [TestCase("ampersand &", false)]
+    [TestCase("percentage %", false)]
     public async Task Validate_MarketingInfo_AllowSelectedSpecialCharacters(string info, bool isValid)
     {
         var sut = new PatchProviderCommandValidator(_providersReadRepo.Object);
