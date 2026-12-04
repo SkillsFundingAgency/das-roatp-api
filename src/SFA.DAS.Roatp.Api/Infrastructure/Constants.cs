@@ -17,6 +17,12 @@ public static class Constants
         public const string Two = "2.0";
     }
 
+    public static class RequestHeaders
+    {
+        public const string UserId = "X-UserId";
+        public const string UserDisplayName = "X-UserDisplayName";
+    }
+
     public static class EndpointTags
     {
         public const string Lookups = nameof(Lookups);
