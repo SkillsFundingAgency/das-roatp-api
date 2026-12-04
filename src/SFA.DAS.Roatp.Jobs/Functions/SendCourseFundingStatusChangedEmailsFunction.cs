@@ -39,15 +39,9 @@ public class SendCourseFundingStatusChangedEmailsFunction
     {
         _logger.LogInformation("C# Timer trigger function executed at: {executionTime}", DateTime.Now);
 
-        var lastDateStartsElapsedTask = _providerAllowedCoursesRepository.GetAllWithLastDateStartsElapsed(cancellationToken);
-        var lastDateStartsChangedTask = _auditRepository.GetChangesToProviderAllowedCourse(cancellationToken);
-        var coursesTask = _standardsReadRepository.GetAllStandards();
-
-        await Task.WhenAll(lastDateStartsElapsedTask, lastDateStartsChangedTask, coursesTask);
-
-        var lastDateStartsElapsed = lastDateStartsElapsedTask.Result;
-        var lastDateStartsChanged = lastDateStartsChangedTask.Result;
-        var courses = coursesTask.Result;
+        List<UkprnLarsCodeModel> lastDateStartsElapsed = await _providerAllowedCoursesRepository.GetAllWithLastDateStartsElapsed(cancellationToken);
+        List<UkprnLarsCodeModel> lastDateStartsChanged = await _auditRepository.GetChangesToProviderAllowedCourse(cancellationToken);
+        var courses = await _standardsReadRepository.GetAllStandards();
 
         IEnumerable<CourseFundingStatusChangeModel> emailCandidatesToSend = lastDateStartsElapsed
             .Concat(lastDateStartsChanged)

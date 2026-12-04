@@ -65,5 +65,6 @@ public static class AddRoatpDataContextExtension
         services.AddTransient<IForecastQuartersRepository, ForecastQuartersRepository>();
         services.AddTransient<IRestrictedCourseViewRepository, RestrictedCourseViewRepository>();
         services.AddTransient<IRestrictedCourseWriteRepository, RestrictedCourseWriteRepository>();
+        services.AddTransient<IAuditRepository, AuditRepository>();
     }
 }
