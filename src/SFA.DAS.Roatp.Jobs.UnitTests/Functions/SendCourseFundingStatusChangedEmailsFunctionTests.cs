@@ -95,7 +95,7 @@ public class SendCourseFundingStatusChangedEmailsFunctionTests
             Assert.That(_sentModels, Has.Count.EqualTo(1));
             Assert.That(_sentModels[0].Tokens[ProviderEmailTokens.Ukprn], Is.EqualTo(ukprn.ToString()));
             Assert.That(_sentModels[0].Tokens[ProviderEmailTokens.LarsCode], Is.EqualTo(larsCode));
-            Assert.That(_sentModels[0].Tokens[ProviderEmailTokens.CourseName], Is.EqualTo("Example course (Level 3)"));
+            Assert.That(_sentModels[0].Tokens[ProviderEmailTokens.CourseName], Is.EqualTo("Example course (level 3)"));
         });
 
         _providerEmailProcessingServiceMock.Verify(s => s.SendEmailsInBatches(It.IsAny<IEnumerable<ProviderEmailModel>>()), Times.Once);
@@ -124,7 +124,7 @@ public class SendCourseFundingStatusChangedEmailsFunctionTests
             Assert.That(_sentModels, Has.Count.EqualTo(1));
             Assert.That(_sentModels[0].Tokens[ProviderEmailTokens.Ukprn], Is.EqualTo(ukprn.ToString()));
             Assert.That(_sentModels[0].Tokens[ProviderEmailTokens.LarsCode], Is.EqualTo(larsCode));
-            Assert.That(_sentModels[0].Tokens[ProviderEmailTokens.CourseName], Is.EqualTo("Another course (Level 4)"));
+            Assert.That(_sentModels[0].Tokens[ProviderEmailTokens.CourseName], Is.EqualTo("Another course (level 4)"));
         });
 
         _providerEmailProcessingServiceMock.Verify(s => s.SendEmailsInBatches(It.IsAny<IEnumerable<ProviderEmailModel>>()), Times.Once);
@@ -163,12 +163,12 @@ public class SendCourseFundingStatusChangedEmailsFunctionTests
         var firstEmail = _sentModels.Single(
             model => model.Tokens[ProviderEmailTokens.Ukprn] == firstUkprn.ToString());
         Assert.That(firstEmail.Tokens[ProviderEmailTokens.LarsCode], Is.EqualTo(firstLarsCode));
-        Assert.That(firstEmail.Tokens[ProviderEmailTokens.CourseName], Is.EqualTo("First course (Level 2)"));
+        Assert.That(firstEmail.Tokens[ProviderEmailTokens.CourseName], Is.EqualTo("First course (level 2)"));
 
         var secondEmail = _sentModels.Single(
             model => model.Tokens[ProviderEmailTokens.Ukprn] == secondUkprn.ToString());
         Assert.That(secondEmail.Tokens[ProviderEmailTokens.LarsCode], Is.EqualTo(secondLarsCode));
-        Assert.That(secondEmail.Tokens[ProviderEmailTokens.CourseName], Is.EqualTo("Second course (Level 5)"));
+        Assert.That(secondEmail.Tokens[ProviderEmailTokens.CourseName], Is.EqualTo("Second course (level 5)"));
     }
 
     [Test]
@@ -198,7 +198,7 @@ public class SendCourseFundingStatusChangedEmailsFunctionTests
             Assert.That(model.TemplateId, Is.EqualTo(TemplateId));
             Assert.That(model.Tokens[ProviderEmailTokens.Ukprn], Is.EqualTo(ukprn.ToString()));
             Assert.That(model.Tokens[ProviderEmailTokens.LarsCode], Is.EqualTo(larsCode));
-            Assert.That(model.Tokens[ProviderEmailTokens.CourseName], Is.EqualTo("Course for token test (Level 6)"));
+            Assert.That(model.Tokens[ProviderEmailTokens.CourseName], Is.EqualTo("Course for token test (level 6)"));
             Assert.That(model.Tokens[ProviderEmailTokens.CourseManagementWebUrl], Is.EqualTo(CourseManagementUrl));
             Assert.That(model.Tokens[ProviderEmailTokens.ProviderAccountWebUrl], Is.EqualTo(ProviderAccountsUrl));
         });

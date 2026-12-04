@@ -16,6 +16,7 @@ namespace SFA.DAS.Roatp.Data.Configuration
             builder.Property(p => p.UserId).IsRequired();
             builder.Property(p => p.UserAction).IsRequired();
             builder.Property(p => p.AuditDate).IsRequired();
+            builder.Property(a => a.LarsCode).HasComputedColumnSql("(json_value([InitialState],'$.LarsCode'))");
         }
     }
 }

@@ -53,7 +53,7 @@ public class SendCourseFundingStatusChangedEmailsFunction
                 (emailCandidate, course) => new CourseFundingStatusChangeModel(
                     emailCandidate.Ukprn,
                     emailCandidate.LarsCode,
-                    $"{course.Title} (Level {course.Level})"));
+                    $"{course.Title} (level {course.Level})"));
 
         IEnumerable<ProviderEmailModel> models = emailCandidatesToSend.Select(emailCandidateToSend => ConvertToEmailModel(emailCandidateToSend));
         await _providerEmailProcessingService.SendEmailsInBatches(models);
