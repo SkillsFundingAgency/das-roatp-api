@@ -144,7 +144,11 @@ public class ProviderAllowedCoursesController(IMediator _mediator, ILogger<Provi
     [HttpDelete("{larsCode}")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> DeleteProviderAllowedCourse([FromRoute] int ukprn, [FromRoute] string larsCode, [FromQuery] string userId, [FromQuery] string userDisplayName)
+    public async Task<IActionResult> DeleteProviderAllowedCourse(
+        [FromRoute] int ukprn,
+        [FromRoute] string larsCode,
+        [FromHeader(Name = Constants.RequestHeaders.UserId)] string userId,
+        [FromHeader(Name = Constants.RequestHeaders.UserDisplayName)] string userDisplayName)
     {
         _logger.LogInformation("Request to delete provider allowedCourse for Ukprn {Ukprn} and LarsCode {LarsCode}", ukprn, larsCode);
 
