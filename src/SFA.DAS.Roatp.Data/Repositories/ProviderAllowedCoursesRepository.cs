@@ -34,6 +34,16 @@ internal class ProviderAllowedCoursesRepository(RoatpDataContext _roatpDataConte
         return providerAllowedCourses;
     }
 
+    public async Task<List<UkprnLarsCodeModel>> GetAllWithLastDateStartsElapsed(CancellationToken cancellationToken)
+    {
+        return await _roatpDataContext
+            .ProviderAllowedCourses
+            .Where(pac => pac.LastDateStarts == DateTime.UtcNow.AddDays(-1).Date)
+            .AsNoTracking()
+            .Select(s => new UkprnLarsCodeModel(s.Ukprn, s.LarsCode))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task CreateProviderAllowedCourse(int ukprn, string larsCode, CourseType courseType, DateTime? lastDateStarts, string userId, string userDisplayName)
     {
         Provider provider = await _roatpDataContext.Providers

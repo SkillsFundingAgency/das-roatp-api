@@ -17,6 +17,7 @@ var host = new HostBuilder()
             .AddRoatpDataContext(context.Configuration)
             .AddServiceRegistrations(context.Configuration);
         services.Configure<ForecastEmailConfiguration>(context.Configuration.GetSection(nameof(ForecastEmailConfiguration)));
+        services.Configure<CourseFundingStatusChangeEmailConfiguration>(context.Configuration.GetSection(nameof(CourseFundingStatusChangeEmailConfiguration)));
     })
     .ConfigureLogging(logging =>
     {

@@ -16,6 +16,7 @@ namespace SFA.DAS.Roatp.Domain.Entities
         public DateTime AuditDate { get; set; }
         public string InitialState { get; set; }
         public string UpdatedState { get; set; }
+        public string LarsCode { get; set; }
 
         private readonly JsonSerializerOptions jsonSerializerOptions = new()
         { ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.Preserve };
