@@ -37,7 +37,7 @@ public class SendCourseFundingStatusChangedEmailsFunction
     [Function(nameof(SendCourseFundingStatusChangedEmailsFunction))]
     public async Task Run([TimerTrigger("%SendCourseFundingStatusChangedEmailsSchedule%", RunOnStartup = false)] TimerInfo myTimer, CancellationToken cancellationToken)
     {
-        _logger.LogInformation("C# Timer trigger function executed at: {executionTime}", DateTime.Now);
+        _logger.LogInformation("C# Timer trigger function executed at: {ExecutionTime}", DateTime.Now);
 
         List<UkprnLarsCodeModel> lastDateStartsElapsed = await _providerAllowedCoursesRepository.GetAllWithLastDateStartsElapsed(cancellationToken);
         List<UkprnLarsCodeModel> lastDateStartsChanged = await _auditRepository.GetChangesToProviderAllowedCourse(cancellationToken);
