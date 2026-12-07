@@ -18,6 +18,8 @@
   <ItemGroup>
     <PackageReference Include="WireMock.Net" Version="2.13.0" />
     <PackageReference Include="WireMock.Net.StandAlone" Version="2.13.0" />
+    <!-- Transitive via Microsoft.AspNetCore.Http, brought in by WireMock.Net. Pinned to override. -->
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="2.3.14" />
   </ItemGroup>
 
 
