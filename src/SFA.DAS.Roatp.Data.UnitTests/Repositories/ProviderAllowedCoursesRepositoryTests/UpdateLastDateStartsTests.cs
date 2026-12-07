@@ -10,8 +10,32 @@ namespace SFA.DAS.Roatp.Data.UnitTests.Repositories.ProviderAllowedCoursesReposi
 
 public class UpdateLastDateStartsTests
 {
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task WhenLastDateStartsPassedIsSameAsExisting_ThenNoChangesTakePlace(bool hasDate)
+    {
+        // Arrange
+        using var context = RoatpDataContextFactory.CreateInMemoryContext();
+        int ukprn = 12345678;
+        string larsCode = "LARS001";
+        DateTime? newLastDateStarts = hasDate ? DateTime.Today : null;
+        DateTime? existingLastDateStarts = hasDate ? DateTime.Today : null;
+        string userId = "TestUserID";
+        string userDisplayName = "Test User";
+        AddProviderAllowedCourse(context, ukprn, larsCode, existingLastDateStarts);
+        ProviderAllowedCoursesRepository sut = new(context);
+
+        // Act
+        await sut.PutProviderAllowedCourse(ukprn, larsCode, newLastDateStarts, userId, userDisplayName);
+
+        // Assert
+        var providerAllowedCourse = await context.ProviderAllowedCourses.SingleAsync(x => x.Ukprn == ukprn && x.LarsCode == larsCode);
+        providerAllowedCourse.LastDateStarts.Should().Be(existingLastDateStarts);
+        context.Audits.Should().HaveCount(0);
+    }
+
     [Test]
-    public async Task WhenLastDateStartsPassedHasDate_ThenUpdatesLastDateStartsAndCreatesAudit()
+    public async Task WhenLastDateStartsPassedHasDateDifferentThenExisting_ThenUpdatesLastDateStartsAndCreatesAudit()
     {
         // Arrange
         using var context = RoatpDataContextFactory.CreateInMemoryContext();
@@ -55,7 +79,7 @@ public class UpdateLastDateStartsTests
     }
 
     [Test]
-    public async Task WhenLastDateStartsPassedIsNull_ThenUpdatesLastDateStartsToNullAndCreatesAudit()
+    public async Task WhenLastDateStartsPassedIsNullAndExistingHasADate_ThenUpdatesLastDateStartsToNullAndCreatesAudit()
     {
         // Arrange
         using var context = RoatpDataContextFactory.CreateInMemoryContext();
@@ -74,9 +98,7 @@ public class UpdateLastDateStartsTests
         // Act
         using var activity = new Activity("test");
         activity.Start();
-
         await sut.PutProviderAllowedCourse(ukprn, larsCode, lastDateStarts, userId, userDisplayName);
-
         activity.Stop();
 
         // Assert

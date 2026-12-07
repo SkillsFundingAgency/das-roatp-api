@@ -95,7 +95,9 @@ internal class ProviderAllowedCoursesRepository(RoatpDataContext _roatpDataConte
     public async Task PutProviderAllowedCourse(int ukprn, string larsCode, DateTime? lastDateStarts, string userId, string userDisplayName)
     {
         ProviderAllowedCourse providerAllowedCourse = await _roatpDataContext.ProviderAllowedCourses
-            .FirstOrDefaultAsync(pac => pac.Ukprn == ukprn && pac.LarsCode == larsCode);
+            .FirstAsync(pac => pac.Ukprn == ukprn && pac.LarsCode == larsCode);
+
+        if (providerAllowedCourse.LastDateStarts?.Date == lastDateStarts?.Date) return;
 
         DateTime? existingLastDateStarts = providerAllowedCourse.LastDateStarts;
 
