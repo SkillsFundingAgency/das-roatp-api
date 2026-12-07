@@ -1,13 +1,19 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using AutoFixture.NUnit4;
 using FluentAssertions;
+using FluentAssertions.Execution;
+using FluentValidation.Results;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using NUnit.Framework;
 using SFA.DAS.Roatp.Api.Controllers;
+using SFA.DAS.Roatp.Api.Infrastructure;
 using SFA.DAS.Roatp.Application.Mediatr.Responses;
 using SFA.DAS.Roatp.Application.ProviderCourseLocations.Commands.BulkDelete;
 using SFA.DAS.Roatp.Application.ProviderCourseLocations.Commands.Delete;
@@ -18,49 +24,64 @@ namespace SFA.DAS.Roatp.Api.UnitTests.Controllers
     [TestFixture]
     public class ProviderCourseLocationsDeleteControllerTests
     {
-        [Test, MoqAutoData]
-        public async Task BulkDeleteProviderCourseLocations_CallsHandler(
-            [Frozen] Mock<IMediator> _mediatorMock,
-            [Greedy] ProviderCourseLocationsDeleteController sut,
-            int ukprn, string larsCode, DeleteProviderCourseLocationOption options, string userId, string userDisplayName)
+        [Test]
+        public void WhenBulkDeletingProviderCourseLocations_ThenReadsUserDetailsFromHeaders()
         {
-            _mediatorMock.Setup(m => m.Send(It.Is<BulkDeleteProviderCourseLocationsCommand>(c => c.Ukprn == ukprn && c.LarsCode == larsCode && c.DeleteProviderCourseLocationOptions == options), It.IsAny<CancellationToken>())).ReturnsAsync(new ValidatedResponse<int>(1));
-            await sut.BulkDeleteProviderCourseLocations(ukprn, larsCode, options, userId, userDisplayName);
-            _mediatorMock.Verify(m => m.Send(It.Is<BulkDeleteProviderCourseLocationsCommand>(c => c.Ukprn == ukprn && c.LarsCode == larsCode && c.DeleteProviderCourseLocationOptions == options), It.IsAny<CancellationToken>()));
+            MethodInfo method = typeof(ProviderCourseLocationsDeleteController).GetMethod(nameof(ProviderCourseLocationsDeleteController.BulkDeleteProviderCourseLocations));
+            ParameterInfo[] parameters = method.GetParameters();
+
+            using (new AssertionScope())
+            {
+                parameters.Single(parameter => parameter.Name == "userId").GetCustomAttribute<FromHeaderAttribute>().Name.Should().Be(Constants.RequestHeaders.UserId);
+                parameters.Single(parameter => parameter.Name == "userDisplayName").GetCustomAttribute<FromHeaderAttribute>().Name.Should().Be(Constants.RequestHeaders.UserDisplayName);
+                parameters.Single(parameter => parameter.Name == "options").GetCustomAttribute<FromQueryAttribute>().Should().NotBeNull();
+            }
         }
 
         [Test, MoqAutoData]
-        public async Task BulkDeleteProviderCourseLocations_ZeroResults_ReturnsNoContentResponse(
-            [Frozen] Mock<IMediator> _mediatorMock,
+        public async Task WhenBulkDeletingProviderCourseLocations_AndRequestIsValid_ThenReturnsNoContent(
+            [Frozen] Mock<IMediator> mediatorMock,
             [Greedy] ProviderCourseLocationsDeleteController sut,
             int ukprn, string larsCode, DeleteProviderCourseLocationOption options, string userId, string userDisplayName)
         {
-            _mediatorMock.Setup(m => m.Send(It.Is<BulkDeleteProviderCourseLocationsCommand>(c => c.Ukprn == ukprn && c.LarsCode == larsCode && c.DeleteProviderCourseLocationOptions == options), It.IsAny<CancellationToken>())).ReturnsAsync(new ValidatedResponse<int>(1));
+            mediatorMock.Setup(m => m.Send(It.Is<BulkDeleteProviderCourseLocationsCommand>(c =>
+                    c.Ukprn == ukprn
+                    && c.LarsCode == larsCode
+                    && c.DeleteProviderCourseLocationOptions == options
+                    && c.UserId == userId
+                    && c.UserDisplayName == userDisplayName), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ValidatedResponse<int>(1));
 
             var result = await sut.BulkDeleteProviderCourseLocations(ukprn, larsCode, options, userId, userDisplayName);
 
-            _mediatorMock.Verify(m => m.Send(It.Is<BulkDeleteProviderCourseLocationsCommand>(c => c.Ukprn == ukprn && c.LarsCode == larsCode && c.DeleteProviderCourseLocationOptions == options), It.IsAny<CancellationToken>()));
-
-            var statusCodeResult = (NoContentResult)result;
-
-            statusCodeResult.Should().NotBeNull();
+            using (new AssertionScope())
+            {
+                mediatorMock.Verify(m => m.Send(It.Is<BulkDeleteProviderCourseLocationsCommand>(c =>
+                    c.Ukprn == ukprn
+                    && c.LarsCode == larsCode
+                    && c.DeleteProviderCourseLocationOptions == options
+                    && c.UserId == userId
+                    && c.UserDisplayName == userDisplayName), It.IsAny<CancellationToken>()));
+                result.Should().BeOfType<NoContentResult>();
+            }
         }
 
         [Test, MoqAutoData]
-        public async Task BulkDeleteProviderCourseLocations_MoreThanZeroResults_ReturnsNoContentResponse(
-            [Frozen] Mock<IMediator> _mediatorMock,
+        public async Task WhenBulkDeletingProviderCourseLocations_AndRequestIsInvalid_ThenReturnsBadRequest(
+            [Frozen] Mock<IMediator> mediatorMock,
             [Greedy] ProviderCourseLocationsDeleteController sut,
             int ukprn, string larsCode, DeleteProviderCourseLocationOption options, string userId, string userDisplayName)
         {
-            _mediatorMock.Setup(m => m.Send(It.Is<BulkDeleteProviderCourseLocationsCommand>(c => c.Ukprn == ukprn && c.LarsCode == larsCode && c.DeleteProviderCourseLocationOptions == options), It.IsAny<CancellationToken>())).ReturnsAsync(new ValidatedResponse<int>(1));
+            mediatorMock.Setup(m => m.Send(It.IsAny<BulkDeleteProviderCourseLocationsCommand>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ValidatedResponse<int>(new List<ValidationFailure> { new ValidationFailure("Ukprn", "invalid") }));
+
             var result = await sut.BulkDeleteProviderCourseLocations(ukprn, larsCode, options, userId, userDisplayName);
-            _mediatorMock.Verify(m => m.Send(It.Is<BulkDeleteProviderCourseLocationsCommand>(c => c.Ukprn == ukprn && c.LarsCode == larsCode && c.DeleteProviderCourseLocationOptions == options), It.IsAny<CancellationToken>()));
-            var statusCodeResult = (NoContentResult)result;
-            statusCodeResult.Should().NotBeNull();
+
+            result.Should().BeOfType<BadRequestObjectResult>();
         }
 
         [Test, MoqAutoData]
-        public async Task DeleteProviderCourseLocation_CallsHandler(
+        public async Task WhenDeletingProviderCourseLocation_ThenCallsHandler(
            [Frozen] Mock<IMediator> _mediatorMock,
            [Greedy] ProviderCourseLocationsDeleteController sut,
            int ukprn, string larsCode, Guid id, string userId, string userDisplayName)
@@ -71,7 +92,7 @@ namespace SFA.DAS.Roatp.Api.UnitTests.Controllers
         }
 
         [Test, MoqAutoData]
-        public async Task DeleteProviderCourseLocation_ZeroResults_ReturnsNoContentResponse(
+        public async Task WhenDeletingProviderCourseLocation_AndZeroResults_ThenReturnsNoContent(
             [Frozen] Mock<IMediator> _mediatorMock,
             [Greedy] ProviderCourseLocationsDeleteController sut,
             int ukprn, string larsCode, Guid id, string userId, string userDisplayName)

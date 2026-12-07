@@ -30,7 +30,12 @@ public class ProviderCourseLocationsDeleteController : ActionResponseControllerB
     [HttpDelete]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> BulkDeleteProviderCourseLocations([FromRoute] int ukprn, [FromRoute] string larsCode, [FromQuery] DeleteProviderCourseLocationOption options, [FromQuery] string userId, [FromQuery] string userDisplayName)
+    public async Task<IActionResult> BulkDeleteProviderCourseLocations(
+        [FromRoute] int ukprn,
+        [FromRoute] string larsCode,
+        [FromQuery] DeleteProviderCourseLocationOption options,
+        [FromHeader(Name = RequestHeaders.UserId)] string userId,
+        [FromHeader(Name = RequestHeaders.UserDisplayName)] string userDisplayName)
     {
         _logger.LogInformation("Inner API: Request received for bulk delete provider course locations for Ukprn:{Ukprn} LarsCode:{Larscode} DeleteOptions:{DeleteOptions}", ukprn, larsCode, options);
 
