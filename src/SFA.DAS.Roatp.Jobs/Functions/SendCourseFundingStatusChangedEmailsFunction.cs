@@ -37,8 +37,6 @@ public class SendCourseFundingStatusChangedEmailsFunction
     [Function(nameof(SendCourseFundingStatusChangedEmailsFunction))]
     public async Task Run([TimerTrigger("%SendCourseFundingStatusChangedEmailsFunctionSchedule%", RunOnStartup = false)] TimerInfo myTimer, CancellationToken cancellationToken)
     {
-        _logger.LogInformation("C# Timer trigger function executed at: {ExecutionTime}", DateTime.Now);
-
         List<UkprnLarsCodeModel> lastDateStartsElapsed = await _providerAllowedCoursesRepository.GetAllWithLastDateStartsElapsed(cancellationToken);
         List<UkprnLarsCodeModel> lastDateStartsChanged = await _auditRepository.GetChangesToProviderAllowedCourse(cancellationToken);
         var courses = await _standardsReadRepository.GetAllStandards();
@@ -54,6 +52,8 @@ public class SendCourseFundingStatusChangedEmailsFunction
                     emailCandidate.Ukprn,
                     emailCandidate.LarsCode,
                     $"{course.Title} (level {course.Level})"));
+
+        _logger.LogInformation("Sending {Count} course funding status changed emails", emailCandidatesToSend.Count());
 
         IEnumerable<ProviderEmailModel> models = emailCandidatesToSend.Select(emailCandidateToSend => ConvertToEmailModel(emailCandidateToSend));
         await _providerEmailProcessingService.SendEmailsInBatches(models);
