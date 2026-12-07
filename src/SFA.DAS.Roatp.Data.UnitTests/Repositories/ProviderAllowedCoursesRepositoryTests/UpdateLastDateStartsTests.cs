@@ -18,8 +18,8 @@ public class UpdateLastDateStartsTests
         using var context = RoatpDataContextFactory.CreateInMemoryContext();
         int ukprn = 12345678;
         string larsCode = "LARS001";
-        DateTime? newLastDateStarts = hasDate ? DateTime.Today : null;
-        DateTime? existingLastDateStarts = hasDate ? DateTime.Today : null;
+        DateTime? newLastDateStarts = hasDate ? DateTime.UtcNow : null;
+        DateTime? existingLastDateStarts = hasDate ? DateTime.UtcNow.Date : null;
         string userId = "TestUserID";
         string userDisplayName = "Test User";
         AddProviderAllowedCourse(context, ukprn, larsCode, existingLastDateStarts);
@@ -42,7 +42,7 @@ public class UpdateLastDateStartsTests
 
         int ukprn = 12345678;
         string larsCode = "LARS001";
-        DateTime? lastDateStarts = DateTime.Today.AddDays(-1);
+        DateTime? newLastDateStarts = DateTime.UtcNow.AddDays(-1);
         DateTime? existingLastDateStarts = DateTime.Today;
         string userId = "TestUserID";
         string userDisplayName = "Test User";
@@ -55,7 +55,7 @@ public class UpdateLastDateStartsTests
         using var activity = new Activity("test");
         activity.Start();
 
-        await sut.PutProviderAllowedCourse(ukprn, larsCode, lastDateStarts, userId, userDisplayName);
+        await sut.PutProviderAllowedCourse(ukprn, larsCode, newLastDateStarts, userId, userDisplayName);
 
         activity.Stop();
 
@@ -64,7 +64,7 @@ public class UpdateLastDateStartsTests
             .SingleAsync(x => x.Ukprn == ukprn && x.LarsCode == larsCode);
 
         providerAllowedCourse.Should().NotBeNull();
-        providerAllowedCourse.LastDateStarts.Should().Be(lastDateStarts);
+        providerAllowedCourse.LastDateStarts.Should().Be(newLastDateStarts?.Date);
 
         context.Audits.Should().HaveCount(1);
 
@@ -86,7 +86,7 @@ public class UpdateLastDateStartsTests
 
         int ukprn = 12345678;
         string larsCode = "LARS001";
-        DateTime? lastDateStarts = null;
+        DateTime? newLastDateStarts = null;
         DateTime? existingLastDateStarts = DateTime.Today;
         string userId = "TestUserID";
         string userDisplayName = "Test User";
@@ -98,7 +98,7 @@ public class UpdateLastDateStartsTests
         // Act
         using var activity = new Activity("test");
         activity.Start();
-        await sut.PutProviderAllowedCourse(ukprn, larsCode, lastDateStarts, userId, userDisplayName);
+        await sut.PutProviderAllowedCourse(ukprn, larsCode, newLastDateStarts, userId, userDisplayName);
         activity.Stop();
 
         // Assert

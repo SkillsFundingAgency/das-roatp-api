@@ -75,7 +75,7 @@ internal class ProviderAllowedCoursesRepository(RoatpDataContext _roatpDataConte
         {
             LarsCode = larsCode,
             Ukprn = ukprn,
-            LastDateStarts = lastDateStarts
+            LastDateStarts = lastDateStarts?.Date
         };
 
         provider.ProviderAllowedCourses.Add(providerAllowedCourse);
@@ -101,7 +101,7 @@ internal class ProviderAllowedCoursesRepository(RoatpDataContext _roatpDataConte
 
         DateTime? existingLastDateStarts = providerAllowedCourse.LastDateStarts;
 
-        providerAllowedCourse.LastDateStarts = lastDateStarts;
+        providerAllowedCourse.LastDateStarts = lastDateStarts?.Date;
 
         _roatpDataContext.Audits.Add(new Audit(
             nameof(ProviderAllowedCourse),
