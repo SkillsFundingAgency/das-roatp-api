@@ -16,7 +16,7 @@ public class SendCourseFundingStatusChangedEmailsFunction
     private readonly IAuditRepository _auditRepository;
     private readonly IStandardsReadRepository _standardsReadRepository;
     private readonly IProviderEmailProcessingService _providerEmailProcessingService;
-    private readonly CourseFundingStatusChangeEmailConfiguration _courseFundingStatusChangeEmailConfiguration;
+    private readonly EmailConfiguration _emailConfiguration;
 
     public SendCourseFundingStatusChangedEmailsFunction(
         ILogger<SendCourseFundingStatusChangedEmailsFunction> logger,
@@ -24,18 +24,18 @@ public class SendCourseFundingStatusChangedEmailsFunction
         IAuditRepository auditRepository,
         IStandardsReadRepository standardsReadRepository,
         IProviderEmailProcessingService providerEmailProcessingService,
-        IOptions<CourseFundingStatusChangeEmailConfiguration> courseFundingStatusChangeEmailConfiguration)
+        IOptions<EmailConfiguration> emailConfiguration)
     {
         _logger = logger;
         _providerAllowedCoursesRepository = providerAllowedCoursesRepository;
         _auditRepository = auditRepository;
         _standardsReadRepository = standardsReadRepository;
         _providerEmailProcessingService = providerEmailProcessingService;
-        _courseFundingStatusChangeEmailConfiguration = courseFundingStatusChangeEmailConfiguration.Value;
+        _emailConfiguration = emailConfiguration.Value;
     }
 
     [Function(nameof(SendCourseFundingStatusChangedEmailsFunction))]
-    public async Task Run([TimerTrigger("%SendCourseFundingStatusChangedEmailsSchedule%", RunOnStartup = false)] TimerInfo myTimer, CancellationToken cancellationToken)
+    public async Task Run([TimerTrigger("%SendCourseFundingStatusChangedEmailsFunctionSchedule%", RunOnStartup = false)] TimerInfo myTimer, CancellationToken cancellationToken)
     {
         _logger.LogInformation("C# Timer trigger function executed at: {ExecutionTime}", DateTime.Now);
 
@@ -66,10 +66,10 @@ public class SendCourseFundingStatusChangedEmailsFunction
             { ProviderEmailTokens.LarsCode, courseFundingStatusChange.LarsCode },
             { ProviderEmailTokens.CourseName, courseFundingStatusChange.CourseName },
             { ProviderEmailTokens.Ukprn, courseFundingStatusChange.Ukprn.ToString() },
-            { ProviderEmailTokens.CourseManagementWebUrl, _courseFundingStatusChangeEmailConfiguration.CourseManagementWebUrl },
-            { ProviderEmailTokens.ProviderAccountWebUrl, _courseFundingStatusChangeEmailConfiguration.ProviderAccountsWebUrl }
+            { ProviderEmailTokens.CourseManagementWebUrl, _emailConfiguration.CourseManagementWebUrl },
+            { ProviderEmailTokens.ProviderAccountWebUrl, _emailConfiguration.ProviderAccountsWebUrl }
         };
 
-        return new(_courseFundingStatusChangeEmailConfiguration.CourseFundingStatusChangeEmailTemplateId, tokens);
+        return new(_emailConfiguration.CourseFundingStatusChangedEmailTemplateId, tokens);
     }
 }

@@ -23,7 +23,7 @@ public class SendInitialForecastEmailsFunctionTests
     private Fixture _fixture;
     private Mock<IProviderCoursesReadRepository> _providerCoursesReadRepositoryMock;
     private Mock<IProviderEmailProcessingService> _providerEmailProcessingServiceMock;
-    private ForecastEmailConfiguration _forecastEmailConfiguration;
+    private EmailConfiguration _emailConfiguration;
 
     [SetUp]
     public void Before_Each_Test()
@@ -34,7 +34,7 @@ public class SendInitialForecastEmailsFunctionTests
 
         _providerCoursesReadRepositoryMock = new Mock<IProviderCoursesReadRepository>();
 
-        _forecastEmailConfiguration = _fixture.Create<ForecastEmailConfiguration>();
+        _emailConfiguration = _fixture.Create<EmailConfiguration>();
 
         _providerEmailProcessingServiceMock = new();
     }
@@ -45,7 +45,7 @@ public class SendInitialForecastEmailsFunctionTests
         var courses = _fixture.CreateMany<ProviderCourse>().ToList();
         _providerCoursesReadRepositoryMock.Setup(r => r.GetShortCoursesAddedOnDate(It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync(courses);
 
-        var sut = new SendInitialForecastEmailsFunction(Mock.Of<ILogger<SendInitialForecastEmailsFunction>>(), _providerCoursesReadRepositoryMock.Object, _providerEmailProcessingServiceMock.Object, Options.Create(_forecastEmailConfiguration));
+        var sut = new SendInitialForecastEmailsFunction(Mock.Of<ILogger<SendInitialForecastEmailsFunction>>(), _providerCoursesReadRepositoryMock.Object, _providerEmailProcessingServiceMock.Object, Options.Create(_emailConfiguration));
 
         await sut.Run(new TimerInfo(), CancellationToken.None);
 
@@ -58,7 +58,7 @@ public class SendInitialForecastEmailsFunctionTests
         var course = _fixture.Create<ProviderCourse>();
         _providerCoursesReadRepositoryMock.Setup(r => r.GetShortCoursesAddedOnDate(It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync([course]);
 
-        var sut = new SendInitialForecastEmailsFunction(Mock.Of<ILogger<SendInitialForecastEmailsFunction>>(), _providerCoursesReadRepositoryMock.Object, _providerEmailProcessingServiceMock.Object, Options.Create(_forecastEmailConfiguration));
+        var sut = new SendInitialForecastEmailsFunction(Mock.Of<ILogger<SendInitialForecastEmailsFunction>>(), _providerCoursesReadRepositoryMock.Object, _providerEmailProcessingServiceMock.Object, Options.Create(_emailConfiguration));
 
         // Act
         await sut.Run(new TimerInfo(), CancellationToken.None);
@@ -73,7 +73,7 @@ public class SendInitialForecastEmailsFunctionTests
         var courses = _fixture.CreateMany<ProviderCourse>(25).ToList(); // 3 batches (10,10,5)
         _providerCoursesReadRepositoryMock.Setup(r => r.GetShortCoursesAddedOnDate(It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync(courses);
 
-        var sut = new SendInitialForecastEmailsFunction(Mock.Of<ILogger<SendInitialForecastEmailsFunction>>(), _providerCoursesReadRepositoryMock.Object, _providerEmailProcessingServiceMock.Object, Options.Create(_forecastEmailConfiguration));
+        var sut = new SendInitialForecastEmailsFunction(Mock.Of<ILogger<SendInitialForecastEmailsFunction>>(), _providerCoursesReadRepositoryMock.Object, _providerEmailProcessingServiceMock.Object, Options.Create(_emailConfiguration));
 
         // Act
         await sut.Run(new TimerInfo(), CancellationToken.None);
@@ -83,10 +83,10 @@ public class SendInitialForecastEmailsFunctionTests
     }
 
     private bool VerifyModel(ProviderEmailModel model, ProviderCourse course)
-        => model.TemplateId == _forecastEmailConfiguration.InitialForecastEmailTemplateId
+        => model.TemplateId == _emailConfiguration.InitialForecastEmailTemplateId
         && model.Tokens[ProviderEmailTokens.LarsCode] == course.Standard.LarsCode
         && model.Tokens[ProviderEmailTokens.CourseName] == course.Standard.Title
         && model.Tokens[ProviderEmailTokens.Ukprn] == course.Provider.Ukprn.ToString()
-        && model.Tokens[ProviderEmailTokens.CourseManagementWebUrl] == _forecastEmailConfiguration.CourseManagementWebUrl
-        && model.Tokens[ProviderEmailTokens.ProviderAccountWebUrl] == _forecastEmailConfiguration.ProviderAccountsWebUrl;
+        && model.Tokens[ProviderEmailTokens.CourseManagementWebUrl] == _emailConfiguration.CourseManagementWebUrl
+        && model.Tokens[ProviderEmailTokens.ProviderAccountWebUrl] == _emailConfiguration.ProviderAccountsWebUrl;
 }

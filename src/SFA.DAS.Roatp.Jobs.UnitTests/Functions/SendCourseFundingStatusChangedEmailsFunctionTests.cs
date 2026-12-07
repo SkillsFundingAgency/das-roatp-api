@@ -56,9 +56,9 @@ public class SendCourseFundingStatusChangedEmailsFunctionTests
             .Callback<IEnumerable<ProviderEmailModel>>(models => _sentModels = models.ToList())
             .Returns(Task.CompletedTask);
 
-        var configuration = new CourseFundingStatusChangeEmailConfiguration
+        var configuration = new EmailConfiguration
         {
-            CourseFundingStatusChangeEmailTemplateId = TemplateId,
+            CourseFundingStatusChangedEmailTemplateId = TemplateId,
             CourseManagementWebUrl = CourseManagementUrl,
             ProviderAccountsWebUrl = ProviderAccountsUrl
         };
