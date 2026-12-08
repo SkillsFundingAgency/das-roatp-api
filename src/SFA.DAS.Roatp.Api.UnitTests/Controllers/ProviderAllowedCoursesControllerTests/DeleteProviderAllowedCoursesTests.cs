@@ -34,6 +34,8 @@ public class DeleteProviderAllowedCoursesTests
             userDisplayName.GetCustomAttribute<FromHeaderAttribute>()!.Name.Should().Be(Constants.RequestHeaders.UserDisplayName);
             userId.GetCustomAttribute<FromQueryAttribute>().Should().BeNull();
             userDisplayName.GetCustomAttribute<FromQueryAttribute>().Should().BeNull();
+            userId.GetCustomAttribute<System.ComponentModel.DataAnnotations.RequiredAttribute>().Should().NotBeNull();
+            userDisplayName.GetCustomAttribute<System.ComponentModel.DataAnnotations.RequiredAttribute>().Should().NotBeNull();
         }
     }
 
