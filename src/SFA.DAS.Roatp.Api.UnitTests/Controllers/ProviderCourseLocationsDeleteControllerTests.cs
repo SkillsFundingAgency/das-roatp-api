@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -30,10 +31,15 @@ namespace SFA.DAS.Roatp.Api.UnitTests.Controllers
             MethodInfo method = typeof(ProviderCourseLocationsDeleteController).GetMethod(nameof(ProviderCourseLocationsDeleteController.BulkDeleteProviderCourseLocations));
             ParameterInfo[] parameters = method.GetParameters();
 
+            ParameterInfo userId = parameters.Single(parameter => parameter.Name == "userId");
+            ParameterInfo userDisplayName = parameters.Single(parameter => parameter.Name == "userDisplayName");
+
             using (new AssertionScope())
             {
-                parameters.Single(parameter => parameter.Name == "userId").GetCustomAttribute<FromHeaderAttribute>().Name.Should().Be(Constants.RequestHeaders.UserId);
-                parameters.Single(parameter => parameter.Name == "userDisplayName").GetCustomAttribute<FromHeaderAttribute>().Name.Should().Be(Constants.RequestHeaders.UserDisplayName);
+                userId.GetCustomAttribute<FromHeaderAttribute>().Name.Should().Be(Constants.RequestHeaders.UserId);
+                userId.GetCustomAttribute<RequiredAttribute>().Should().NotBeNull();
+                userDisplayName.GetCustomAttribute<FromHeaderAttribute>().Name.Should().Be(Constants.RequestHeaders.UserDisplayName);
+                userDisplayName.GetCustomAttribute<RequiredAttribute>().Should().NotBeNull();
                 parameters.Single(parameter => parameter.Name == "options").GetCustomAttribute<FromQueryAttribute>().Should().NotBeNull();
             }
         }

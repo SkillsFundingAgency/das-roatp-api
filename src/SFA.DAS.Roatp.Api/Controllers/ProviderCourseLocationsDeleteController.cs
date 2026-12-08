@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
 using Asp.Versioning;
 using MediatR;
@@ -34,8 +35,8 @@ public class ProviderCourseLocationsDeleteController : ActionResponseControllerB
         [FromRoute] int ukprn,
         [FromRoute] string larsCode,
         [FromQuery] DeleteProviderCourseLocationOption options,
-        [FromHeader(Name = RequestHeaders.UserId)] string userId,
-        [FromHeader(Name = RequestHeaders.UserDisplayName)] string userDisplayName)
+        [Required, FromHeader(Name = RequestHeaders.UserId)] string userId,
+        [Required, FromHeader(Name = RequestHeaders.UserDisplayName)] string userDisplayName)
     {
         _logger.LogInformation("Inner API: Request received for bulk delete provider course locations for Ukprn:{Ukprn} LarsCode:{Larscode} DeleteOptions:{DeleteOptions}", ukprn, larsCode, options);
 
