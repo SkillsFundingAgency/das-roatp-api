@@ -14,13 +14,13 @@ public class SendInitialForecastEmailsFunction
     private readonly ILogger<SendInitialForecastEmailsFunction> _logger;
     private readonly IProviderCoursesReadRepository _providerCoursesReadRepository;
     private readonly IProviderEmailProcessingService _providerEmailProcessingService;
-    private readonly ForecastEmailConfiguration _forecastEmailConfiguration;
+    private readonly EmailConfiguration _forecastEmailConfiguration;
 
     public SendInitialForecastEmailsFunction(
         ILogger<SendInitialForecastEmailsFunction> logger,
         IProviderCoursesReadRepository providerCoursesReadRepository,
         IProviderEmailProcessingService providerEmailProcessingService,
-        IOptions<ForecastEmailConfiguration> forecastEmailConfiguration)
+        IOptions<EmailConfiguration> forecastEmailConfiguration)
     {
         _logger = logger;
         _providerCoursesReadRepository = providerCoursesReadRepository;

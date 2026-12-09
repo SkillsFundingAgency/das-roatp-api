@@ -26,7 +26,7 @@ public class SendForecastsReminderEmailsFunctionTests
     private Mock<IProviderCoursesReadRepository> _providerCoursesReadRepositoryMock;
     private Mock<IProviderCourseForecastRepository> _providerCourseForecastRepositoryMock;
     private Mock<IProviderEmailProcessingService> _providerEmailProcessingServiceMock;
-    private ForecastEmailConfiguration _forecastEmailConfiguration;
+    private EmailConfiguration _emailConfiguration;
     private SendForecastsReminderEmailsFunction _sut;
 
     [SetUp]
@@ -40,14 +40,14 @@ public class SendForecastsReminderEmailsFunctionTests
 
         _fixture = new();
 
-        _forecastEmailConfiguration = _fixture.Create<ForecastEmailConfiguration>();
+        _emailConfiguration = _fixture.Create<EmailConfiguration>();
 
         _sut = new SendForecastsReminderEmailsFunction(
             _loggerMock.Object,
             _providerCoursesReadRepositoryMock.Object,
             _providerCourseForecastRepositoryMock.Object,
             _providerEmailProcessingServiceMock.Object,
-            Options.Create(_forecastEmailConfiguration),
+            Options.Create(_emailConfiguration),
             _providerCourseTypesReadRepositoryMock.Object);
     }
 
@@ -191,8 +191,8 @@ public class SendForecastsReminderEmailsFunctionTests
 
 
     private bool VerifyModel(ProviderEmailModel model, string ukprn)
-        => model.TemplateId == _forecastEmailConfiguration.ForecastPeriodicalReminderEmailTemplateId
+        => model.TemplateId == _emailConfiguration.ForecastPeriodicalReminderEmailTemplateId
         && model.Tokens[ProviderEmailTokens.Ukprn] == ukprn
-        && model.Tokens[ProviderEmailTokens.CourseManagementWebUrl] == _forecastEmailConfiguration.CourseManagementWebUrl
-        && model.Tokens[ProviderEmailTokens.ProviderAccountWebUrl] == _forecastEmailConfiguration.ProviderAccountsWebUrl;
+        && model.Tokens[ProviderEmailTokens.CourseManagementWebUrl] == _emailConfiguration.CourseManagementWebUrl
+        && model.Tokens[ProviderEmailTokens.ProviderAccountWebUrl] == _emailConfiguration.ProviderAccountsWebUrl;
 }

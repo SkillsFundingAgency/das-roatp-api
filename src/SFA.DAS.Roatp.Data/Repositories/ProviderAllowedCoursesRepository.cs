@@ -34,6 +34,16 @@ internal class ProviderAllowedCoursesRepository(RoatpDataContext _roatpDataConte
         return providerAllowedCourses;
     }
 
+    public async Task<List<UkprnLarsCodeModel>> GetAllWithLastDateStartsElapsed(CancellationToken cancellationToken)
+    {
+        return await _roatpDataContext
+            .ProviderAllowedCourses
+            .Where(pac => pac.LastDateStarts == DateTime.UtcNow.AddDays(-1).Date)
+            .AsNoTracking()
+            .Select(s => new UkprnLarsCodeModel(s.Ukprn, s.LarsCode))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task CreateProviderAllowedCourse(int ukprn, string larsCode, CourseType courseType, DateTime? lastDateStarts, string userId, string userDisplayName)
     {
         Provider provider = await _roatpDataContext.Providers
@@ -65,7 +75,7 @@ internal class ProviderAllowedCoursesRepository(RoatpDataContext _roatpDataConte
         {
             LarsCode = larsCode,
             Ukprn = ukprn,
-            LastDateStarts = lastDateStarts
+            LastDateStarts = lastDateStarts?.Date
         };
 
         provider.ProviderAllowedCourses.Add(providerAllowedCourse);
@@ -85,11 +95,13 @@ internal class ProviderAllowedCoursesRepository(RoatpDataContext _roatpDataConte
     public async Task PutProviderAllowedCourse(int ukprn, string larsCode, DateTime? lastDateStarts, string userId, string userDisplayName)
     {
         ProviderAllowedCourse providerAllowedCourse = await _roatpDataContext.ProviderAllowedCourses
-            .FirstOrDefaultAsync(pac => pac.Ukprn == ukprn && pac.LarsCode == larsCode);
+            .FirstAsync(pac => pac.Ukprn == ukprn && pac.LarsCode == larsCode);
+
+        if (providerAllowedCourse.LastDateStarts?.Date == lastDateStarts?.Date) return;
 
         DateTime? existingLastDateStarts = providerAllowedCourse.LastDateStarts;
 
-        providerAllowedCourse.LastDateStarts = lastDateStarts;
+        providerAllowedCourse.LastDateStarts = lastDateStarts?.Date;
 
         _roatpDataContext.Audits.Add(new Audit(
             nameof(ProviderAllowedCourse),

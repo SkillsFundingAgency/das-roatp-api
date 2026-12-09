@@ -107,6 +107,7 @@ You will need following on your local:
     "SendForecastsReminderEmailsFunctionSchedule": "0 0 0 15 3,6,9,12 *",
     "UpdateUkrlpDataSchedule": "0 0 23 * * 1-5",
     "UpdateProviderAddressCoordinatesSchedule": "0 30 23 * * 1-5",
+    "SendCourseFundingStatusChangedEmailsFunctionSchedule": "0 0 1 * * *",
     "AzureWebJobs.DeleteExpiredShortlistsFunction.Disabled": true,
     "AzureWebJobs.ImportAnnualFeedbackSummariesFunction.Disabled": true,
     "AzureWebJobs.ReloadStandardsCacheFunction.Disabled": true,
@@ -115,7 +116,8 @@ You will need following on your local:
     "AzureWebJobs.SendForecastsReminderEmailsFunction.Disabled": true,
     "AzureWebJobs.RefreshAllProviderDetailsFromUkrlpFunction.Disabled": true,
     "AzureWebJobs.RefreshProviderDetailsFromUkrlpFunction.Disabled": true,
-    "AzureWebJobs.UpdateProviderAddressCoordinatesFunction.Disabled": true
+    "AzureWebJobs.UpdateProviderAddressCoordinatesFunction.Disabled": true,
+    "AzureWebJobs.SendCourseFundingStatusChangedEmailsFunction.Disabled": true
   }
 }
 ```

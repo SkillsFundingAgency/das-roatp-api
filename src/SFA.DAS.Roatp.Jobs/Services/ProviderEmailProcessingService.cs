@@ -1,14 +1,21 @@
-﻿using SFA.DAS.Roatp.Jobs.ApiClients;
+﻿using Microsoft.IdentityModel.Tokens;
+using SFA.DAS.Roatp.Jobs.ApiClients;
 using SFA.DAS.Roatp.Jobs.ApiModels;
-using SFA.DAS.Roatp.Jobs.Configuration;
 
 namespace SFA.DAS.Roatp.Jobs.Services;
 
 public class ProviderEmailProcessingService(ICourseManagementOuterApiClient _courseManagementOuterApiClient) : IProviderEmailProcessingService
 {
+    private const int BatchSize = 10;
+    private const int EmailThrottlingInSeconds = 1000;
     public async Task SendEmailsInBatches(IEnumerable<ProviderEmailModel> models)
     {
-        var batches = models.Chunk(ForecastEmailConfiguration.BatchSize);
+        if (models.IsNullOrEmpty())
+        {
+            return;
+        }
+
+        var batches = models.Chunk(BatchSize);
 
         foreach (var batch in batches) await ProcessBatch(batch);
     }
@@ -22,7 +29,7 @@ public class ProviderEmailProcessingService(ICourseManagementOuterApiClient _cou
             tasks.Add(_courseManagementOuterApiClient.Post($"providers/{ukprn}/emails", model));
         }
 
-        tasks.Add(Task.Delay(ForecastEmailConfiguration.EmailThrottlingInSeconds));
+        tasks.Add(Task.Delay(EmailThrottlingInSeconds));
         await Task.WhenAll(tasks);
     }
 }
