@@ -16,14 +16,14 @@ public class SendForecastsReminderEmailsFunction
     private readonly IProviderCoursesReadRepository _providerCoursesReadRepository;
     private readonly IProviderCourseForecastRepository _providerCourseForecastRepository;
     private readonly IProviderEmailProcessingService _providerEmailProcessingService;
-    private readonly ForecastEmailConfiguration _forecastEmailConfiguration;
+    private readonly EmailConfiguration _forecastEmailConfiguration;
 
     public SendForecastsReminderEmailsFunction(
         ILogger<SendForecastsReminderEmailsFunction> logger,
         IProviderCoursesReadRepository providerCoursesReadRepository,
         IProviderCourseForecastRepository providerCourseForecastRepository,
         IProviderEmailProcessingService providerEmailProcessingService,
-        IOptions<ForecastEmailConfiguration> forecastEmailConfiguration,
+        IOptions<EmailConfiguration> forecastEmailConfiguration,
         IProviderCourseTypesRepository providerCourseTypesReadRepository)
     {
         _logger = logger;
@@ -40,7 +40,7 @@ public class SendForecastsReminderEmailsFunction
         _logger.LogInformation("C# Timer trigger function executing at: {ExecutionTime}", DateTime.Now);
         List<int> allowedProviders = await _providerCourseTypesReadRepository.GetAllProvidersWithShortCourses(cancellationToken);
         List<UkprnLarsCodeModel> allShortCoursesCourses = await _providerCoursesReadRepository.GetAllShortCourses(cancellationToken);
-        List<ProviderCourseWithLastForecastDate> providerCoursesWithUpToDateForecasts = await _providerCourseForecastRepository.GetProviderCoursesWithRecentForecasts(DateTime.UtcNow.Date.AddDays(ForecastEmailConfiguration.ForecastGraceDays), cancellationToken);
+        List<ProviderCourseWithLastForecastDate> providerCoursesWithUpToDateForecasts = await _providerCourseForecastRepository.GetProviderCoursesWithRecentForecasts(DateTime.UtcNow.Date.AddDays(EmailConfiguration.ForecastGraceDays), cancellationToken);
 
         // build lookup of (Ukprn, LarsCode) for courses that already have up-to-date forecasts
         var upToDateKeys = providerCoursesWithUpToDateForecasts
