@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Threading.Tasks;
 using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -29,15 +30,19 @@ public class ProviderCourseDeleteController : ActionResponseControllerBase
     [HttpDelete]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> DeleteProviderCourse([FromRoute] int ukprn, [FromRoute] string larsCode, [FromQuery] string userId, [FromQuery] string UserDisplayName)
+    public async Task<IActionResult> DeleteProviderCourse(
+        [FromRoute] int ukprn,
+        [FromRoute] string larsCode,
+        [Required, FromHeader(Name = RequestHeaders.UserId)] string userId,
+        [Required, FromHeader(Name = RequestHeaders.UserDisplayName)] string userDisplayName)
     {
         _logger.LogInformation("Inner API: Request received to delete provider course ukprn: {Ukprn} larscode: {Larscode} userid:{Userid}", ukprn, larsCode, userId);
 
-        var command = new DeleteProviderCourseCommand(ukprn, larsCode, userId, UserDisplayName);
+        var command = new DeleteProviderCourseCommand(ukprn, larsCode, userId, userDisplayName);
         await _mediator.Send(command);
         _logger.LogInformation("Deleted provider course for Ukprn:{Ukprn} LarsCode:{Larscode}", ukprn, larsCode);
 
-        var bulkDeleteProviderLocationsCommand = new BulkDeleteProviderLocationsCommand(ukprn, userId, UserDisplayName);
+        var bulkDeleteProviderLocationsCommand = new BulkDeleteProviderLocationsCommand(ukprn, userId, userDisplayName);
         var response = await _mediator.Send(bulkDeleteProviderLocationsCommand);
 
         if (response.IsValidResponse)
