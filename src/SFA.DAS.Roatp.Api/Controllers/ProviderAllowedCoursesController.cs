@@ -1,4 +1,5 @@
-﻿using System.Threading;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Threading;
 using System.Threading.Tasks;
 using Asp.Versioning;
 using FluentValidation;
@@ -144,7 +145,11 @@ public class ProviderAllowedCoursesController(IMediator _mediator, ILogger<Provi
     [HttpDelete("{larsCode}")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> DeleteProviderAllowedCourse([FromRoute] int ukprn, [FromRoute] string larsCode, [FromQuery] string userId, [FromQuery] string userDisplayName)
+    public async Task<IActionResult> DeleteProviderAllowedCourse(
+        [FromRoute] int ukprn,
+        [FromRoute] string larsCode,
+        [Required, FromHeader(Name = RequestHeaders.UserId)] string userId,
+        [Required, FromHeader(Name = RequestHeaders.UserDisplayName)] string userDisplayName)
     {
         _logger.LogInformation("Request to delete provider allowedCourse for Ukprn {Ukprn} and LarsCode {LarsCode}", ukprn, larsCode);
 
