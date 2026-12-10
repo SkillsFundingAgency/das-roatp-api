@@ -9,8 +9,8 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.8" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Transitive via Microsoft.Data.SqlClient. Pinned to override. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+	<!-- Transitive via Microsoft.Data.SqlClient. Pinned to override. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\SFA.DAS.Roatp.Domain\SFA.DAS.Roatp.Domain.csproj" />
