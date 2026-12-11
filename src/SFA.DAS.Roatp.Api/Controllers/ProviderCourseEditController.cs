@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Threading.Tasks;
 using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -32,7 +33,12 @@ public class ProviderCourseEditController : ActionResponseControllerBase
     [HttpPatch]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> PatchProviderCourse([FromRoute] int ukprn, [FromRoute] string larsCode, [FromBody] JsonPatchDocument<PatchProviderCourse> request, [FromQuery] string userId, [FromQuery] string userDisplayName)
+    public async Task<IActionResult> PatchProviderCourse(
+        [FromRoute] int ukprn,
+        [FromRoute] string larsCode,
+        [FromBody] JsonPatchDocument<PatchProviderCourse> request,
+        [Required, FromHeader(Name = RequestHeaders.UserId)] string userId,
+        [Required, FromHeader(Name = RequestHeaders.UserDisplayName)] string userDisplayName)
     {
         _logger.LogInformation("Inner API: Request to patch course contact details for ukprn: {Ukprn} larsCode: {LarsCode}", ukprn, larsCode);
 
