@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
 using Asp.Versioning;
 using MediatR;
@@ -31,11 +32,15 @@ public class ProviderLocationDeleteController : ActionResponseControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> DeleteProviderLocation([FromRoute] int ukprn, [FromRoute] Guid id, [FromQuery] string userId, [FromQuery] string UserDisplayName)
+    public async Task<IActionResult> DeleteProviderLocation(
+        [FromRoute] int ukprn,
+        [FromRoute] Guid id,
+        [Required, FromHeader(Name = RequestHeaders.UserId)] string userId,
+        [Required, FromHeader(Name = RequestHeaders.UserDisplayName)] string userDisplayName)
     {
         _logger.LogInformation("Inner API: Request received to delete provider location ukprn: {Ukprn} Id: {Id} userid:{UserId}", ukprn, id, userId);
 
-        var command = new DeleteProviderLocationCommand(ukprn, id, userId, UserDisplayName);
+        var command = new DeleteProviderLocationCommand(ukprn, id, userId, userDisplayName);
         var response = await _mediator.Send(command);
 
         switch (response)
