@@ -53,7 +53,12 @@ public class ProviderCourseLocationsDeleteController : ActionResponseControllerB
     [Route("{id}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> DeleteProviderCourseLocation([FromRoute] int ukprn, [FromRoute] string larsCode, [FromRoute] Guid id, [FromQuery] string userId, [FromQuery] string userDisplayName)
+    public async Task<IActionResult> DeleteProviderCourseLocation(
+        [FromRoute] int ukprn,
+        [FromRoute] string larsCode,
+        [FromRoute] Guid id,
+        [Required, FromHeader(Name = RequestHeaders.UserId)] string userId,
+        [Required, FromHeader(Name = RequestHeaders.UserDisplayName)] string userDisplayName)
     {
         _logger.LogInformation("Inner API: Request received for delete provider course location for Ukprn:{Ukprn} LarsCode:{Larscode} ProviderCourseLocationId:{ProviderCourseLocaitonId}", ukprn, larsCode, id);
 
