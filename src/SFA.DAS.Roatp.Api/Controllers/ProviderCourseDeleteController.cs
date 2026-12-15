@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SFA.DAS.Roatp.Api.Infrastructure;
-using SFA.DAS.Roatp.Application.Locations.Commands.BulkDelete;
+using SFA.DAS.Roatp.Application.Locations.Commands.CleanUpProviderLocations;
 using SFA.DAS.Roatp.Application.ProviderCourse.Commands.DeleteProviderCourse;
 using static SFA.DAS.Roatp.Api.Infrastructure.Constants;
 
@@ -37,8 +37,8 @@ public class ProviderCourseDeleteController : ActionResponseControllerBase
         await _mediator.Send(command);
         _logger.LogInformation("Deleted provider course for Ukprn:{Ukprn} LarsCode:{Larscode}", ukprn, larsCode);
 
-        var bulkDeleteProviderLocationsCommand = new BulkDeleteProviderLocationsCommand(ukprn, userId, UserDisplayName);
-        var response = await _mediator.Send(bulkDeleteProviderLocationsCommand);
+        var cleanUpProviderLocationsCommand = new CleanUpProviderLocationsCommand(ukprn, userId, UserDisplayName);
+        var response = await _mediator.Send(cleanUpProviderLocationsCommand);
 
         if (response.IsValidResponse)
             _logger.LogInformation("Deleted {NumberOfRecordsDeleted} provider locations for Ukprn:{Ukprn}", response.Result, ukprn);
