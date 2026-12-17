@@ -74,7 +74,7 @@ public class ProviderEditControllerTests
 
         using (new AssertionScope())
         {
-            model.ParameterType.Should().Be(typeof(ProviderAddModel));
+            model.ParameterType.Should().Be<ProviderAddModel>();
             model.GetCustomAttribute<FromBodyAttribute>().Should().NotBeNull();
             model.GetCustomAttribute<FromQueryAttribute>().Should().BeNull();
             typeof(ProviderAddModel).GetProperty(nameof(ProviderAddModel.UserId)).Should().NotBeNull();
