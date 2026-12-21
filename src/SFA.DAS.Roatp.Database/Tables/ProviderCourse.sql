@@ -21,7 +21,7 @@ GO
 
 CREATE UNIQUE INDEX UK_ProviderCourse_ProviderId_LarsCode
 ON [dbo].[ProviderCourse] ([ProviderId], [LarsCode])
-WHERE [IsDeleted] = 0;
+WHERE [DeletedDate] IS NULL;
 GO
 
 CREATE NONCLUSTERED INDEX IX_ProviderCourse_StatusId_ProviderTypeId
@@ -32,5 +32,5 @@ GO
 CREATE UNIQUE INDEX IXU_ProviderCourse_Ukprn_LarsCode 
 ON [dbo].[ProviderCourse] ([Ukprn],[Larscode])
 INCLUDE ([ProviderId],[IsDeleted])
-WHERE [Ukprn] IS NOT NULL AND [IsDeleted] = 0;
+WHERE [Ukprn] IS NOT NULL AND [DeletedDate] IS NULL;
 GO
