@@ -12,7 +12,6 @@ using Moq;
 using NUnit.Framework;
 using SFA.DAS.Roatp.Api.Controllers;
 using SFA.DAS.Roatp.Api.Infrastructure;
-using SFA.DAS.Roatp.Application.Locations.Commands.CleanUpProviderLocations;
 using SFA.DAS.Roatp.Application.Mediatr.Responses;
 using SFA.DAS.Roatp.Application.ProviderCourse.Commands.DeleteProviderCourse;
 using SFA.DAS.Testing.AutoFixture;
@@ -50,15 +49,13 @@ public class ProviderCourseDeleteControllerTests
         string userDisplayName)
     {
         mediatorMock.Setup(m => m.Send(It.Is<DeleteProviderCourseCommand>(c => c.Ukprn == ukprn && c.LarsCode == larsCode), It.IsAny<CancellationToken>())).ReturnsAsync(new ValidatedResponse<bool>(true));
-        mediatorMock.Setup(m => m.Send(It.Is<CleanUpProviderLocationsCommand>(c => c.Ukprn == ukprn && c.UserId == userId && c.UserDisplayName == userDisplayName), It.IsAny<CancellationToken>())).ReturnsAsync(new ValidatedResponse<int>(1));
 
         var result = await sut.DeleteProviderCourse(ukprn, larsCode, userId, userDisplayName);
 
         using (new AssertionScope())
         {
             result.Should().BeOfType<NoContentResult>();
-            mediatorMock.Verify(m => m.Send(It.Is<DeleteProviderCourseCommand>(c => c.Ukprn == ukprn && c.LarsCode == larsCode && c.UserId == userId && c.UserDisplayName == userDisplayName), It.IsAny<CancellationToken>()));
-            mediatorMock.Verify(m => m.Send(It.Is<CleanUpProviderLocationsCommand>(c => c.Ukprn == ukprn && c.UserId == userId && c.UserDisplayName == userDisplayName), It.IsAny<CancellationToken>()));
+            mediatorMock.Verify(m => m.Send(It.Is<DeleteProviderCourseCommand>(c => c.Ukprn == ukprn && c.LarsCode == larsCode && c.UserId == userId && c.UserDisplayName == userDisplayName), It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 }

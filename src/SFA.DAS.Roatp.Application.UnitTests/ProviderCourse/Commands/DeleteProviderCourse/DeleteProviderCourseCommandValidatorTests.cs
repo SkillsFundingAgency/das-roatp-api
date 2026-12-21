@@ -1,8 +1,12 @@
 ﻿using System.Threading.Tasks;
+using FluentAssertions;
+using FluentAssertions.Execution;
 using FluentValidation.TestHelper;
 using Moq;
 using NUnit.Framework;
+using SFA.DAS.Roatp.Application.Common;
 using SFA.DAS.Roatp.Application.ProviderCourse.Commands.DeleteProviderCourse;
+using SFA.DAS.Roatp.Domain.Entities;
 using SFA.DAS.Roatp.Domain.Interfaces;
 
 namespace SFA.DAS.Roatp.Application.UnitTests.ProviderCourse.Commands.DeleteProviderCourse
@@ -84,6 +88,25 @@ namespace SFA.DAS.Roatp.Application.UnitTests.ProviderCourse.Commands.DeleteProv
             var result = await sut.TestValidateAsync(command);
 
             result.ShouldNotHaveValidationErrorFor(c => c.UserDisplayName);
+        }
+
+        [Test]
+        public async Task WhenDeletingProviderCourse_AndCourseIsDeleted_ThenValidationFails()
+        {
+            var command = new DeleteProviderCourseCommand(_ukprn, _larsCode, _userId, _userDisplayName);
+            var providersReadRepository = new Mock<IProvidersReadRepository>();
+            providersReadRepository.Setup(x => x.GetByUkprn(_ukprn)).ReturnsAsync(new Provider { Id = 3 });
+            var providerCoursesReadRepository = new Mock<IProviderCoursesReadRepository>();
+            providerCoursesReadRepository.Setup(x => x.GetProviderCourse(3, _larsCode)).ReturnsAsync(new Domain.Entities.ProviderCourse { IsDeleted = true });
+            var sut = new DeleteProviderCourseCommandValidator(providersReadRepository.Object, providerCoursesReadRepository.Object);
+
+            var result = await sut.TestValidateAsync(command);
+
+            using (new AssertionScope())
+            {
+                result.IsValid.Should().BeFalse();
+                result.ShouldHaveValidationErrorFor(c => c.LarsCode).WithErrorMessage(ProviderCourseValidator.ProviderCourseNotFoundErrorMessage);
+            }
         }
     }
 }
