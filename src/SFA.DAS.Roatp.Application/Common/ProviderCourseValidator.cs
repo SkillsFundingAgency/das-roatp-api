@@ -18,7 +18,7 @@ namespace SFA.DAS.Roatp.Application.Common
                    var provider = await providersReadRepository.GetByUkprn(model.Ukprn);
                    if (provider == null) return false;
                    var providerCourse = await providerCoursesReadRepository.GetProviderCourse(provider.Id, larsCode);
-                   return providerCourse != null;
+                   return providerCourse != null && !providerCourse.IsDeleted;
                })
                .WithMessage(ProviderCourseNotFoundErrorMessage);
         }

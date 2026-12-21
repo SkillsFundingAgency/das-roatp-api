@@ -36,7 +36,7 @@ public class CreateProviderCourseCommandValidator : AbstractValidator<CreateProv
             .MustAsync(async (model, larsCode, _) =>
             {
                 var providerCourse = await providerCoursesReadRepository.GetProviderCourseByUkprn(model.Ukprn, larsCode);
-                return providerCourse == null;
+                return providerCourse == null || providerCourse.IsDeleted;
             })
             .WithMessage(LarsCodeUkprnCombinationAlreadyExistsMessage)
             .When(_ => true, ApplyConditionTo.CurrentValidator);

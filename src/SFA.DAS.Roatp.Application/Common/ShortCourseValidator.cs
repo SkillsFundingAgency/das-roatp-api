@@ -44,7 +44,7 @@ public static class ShortCourseValidator
         {
             var providerCourse = await providerCoursesReadRepository.GetProviderCourseByUkprn(context.Ukprn, larsCode);
 
-            return providerCourse != null;
+            return providerCourse != null && !providerCourse.IsDeleted;
         }).WithMessage(MustBeAddedToTheProviderProfileValidationMessage);
     }
 }
