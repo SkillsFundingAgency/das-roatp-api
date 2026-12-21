@@ -14,7 +14,11 @@ public class GetProviderCourseQueryValidator : AbstractValidator<GetProviderCour
         IProviderAllowedCoursesRepository providerAllowedCoursesRepository)
     {
         Include(new UkprnValidator(providersReadRepository));
-        Include(new ProviderCourseValidator(providersReadRepository, providerCoursesReadRepository));
+        RuleFor(x => x.LarsCode)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .WithMessage(ProviderCourseValidator.InvalidLarsCodeErrorMessage)
+            .MustBeAddedToTheProviderProfile(providerCoursesReadRepository);
         Include(new CourseTypeValidator(providerCourseTypesReadRepository, standardsReadRepository, providerAllowedCoursesRepository));
     }
 }

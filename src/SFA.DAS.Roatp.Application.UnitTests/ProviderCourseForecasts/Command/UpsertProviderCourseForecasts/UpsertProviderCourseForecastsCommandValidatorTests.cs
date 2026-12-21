@@ -43,7 +43,7 @@ public class UpsertProviderCourseForecastsCommandValidatorTests
         // Act
         var result = await sut.TestValidateAsync(command, options => options.IncludeProperties(nameof(UpsertProviderCourseForecastsCommand.LarsCode)));
         // Assert
-        result.ShouldHaveValidationErrorFor(c => c.LarsCode).WithErrorMessage(ShortCourseValidator.MustBeAddedToTheProviderProfileValidationMessage);
+        result.ShouldHaveValidationErrorFor(c => c.LarsCode).WithErrorMessage(ProviderCourseValidator.MustBeAddedToTheProviderProfileValidationMessage);
     }
 
     [Test]
@@ -73,7 +73,7 @@ public class UpsertProviderCourseForecastsCommandValidatorTests
         using (new AssertionScope())
         {
             result.IsValid.Should().BeFalse();
-            result.ShouldHaveValidationErrorFor(c => c.LarsCode).WithErrorMessage(ShortCourseValidator.MustBeAddedToTheProviderProfileValidationMessage);
+            result.ShouldHaveValidationErrorFor(c => c.LarsCode).WithErrorMessage(ProviderCourseValidator.MustBeAddedToTheProviderProfileValidationMessage);
         }
     }
 

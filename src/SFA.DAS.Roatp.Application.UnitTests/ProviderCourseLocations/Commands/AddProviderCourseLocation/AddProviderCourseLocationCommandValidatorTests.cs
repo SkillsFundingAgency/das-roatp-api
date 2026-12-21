@@ -63,7 +63,7 @@ namespace SFA.DAS.Roatp.Application.UnitTests.ProviderCourseLocations.Commands.A
         }
 
         [Test]
-        public async Task ValidateLarsCode_InValid_ReturnsError()
+        public async Task WhenAddingProviderCourseLocation_AndCourseIsNotOnTheProvider_ThenValidationFails()
         {
             var locationNavigationId = Guid.NewGuid();
             _command = new AddProviderCourseLocationCommand(ukprn, "0", userId, userDisplayName, locationNavigationId, true, true);
@@ -73,11 +73,9 @@ namespace SFA.DAS.Roatp.Application.UnitTests.ProviderCourseLocations.Commands.A
                 .Setup(x => x.GetByUkprn(It.IsAny<int>()))
                 .ReturnsAsync(provider);
 
-            var providercourse = new Domain.Entities.ProviderCourse();
-            providercourse.ProviderId = provider.Id;
             _providerCoursesReadRepositoryMock
             .Setup(x => x.GetProviderCourseByUkprn(It.IsAny<int>(), It.IsAny<string>()))
-            .ReturnsAsync(providercourse);
+            .ReturnsAsync((Domain.Entities.ProviderCourse)null);
 
             var providerlocation = new ProviderLocation();
             providerlocation.NavigationId = locationNavigationId;

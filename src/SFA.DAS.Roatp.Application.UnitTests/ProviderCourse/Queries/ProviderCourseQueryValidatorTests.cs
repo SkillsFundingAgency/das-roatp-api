@@ -41,7 +41,7 @@ public class ProviderCourseQueryValidatorTests
         var repoMock = new Mock<IProvidersReadRepository>();
         var repoMockProvideCourse = new Mock<IProviderCoursesReadRepository>();
         repoMock.Setup(x => x.GetByUkprn(It.IsAny<int>())).ReturnsAsync(new Provider());
-        repoMockProvideCourse.Setup(x => x.GetProviderCourse(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
+        repoMockProvideCourse.Setup(x => x.GetProviderCourseByUkprn(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
         var sut = new GetProviderCourseQueryValidator(repoMock.Object, repoMockProvideCourse.Object, _standardsReadRepositoryMock.Object, _providerCourseTypesReadRepositoryMock.Object, _providerAllowedCoursesRepositoryMock.Object);
 
         var result = await sut.ValidateAsync(query);
@@ -76,13 +76,13 @@ public class ProviderCourseQueryValidatorTests
     {
         int ukprn = 10012002;
         var larsCode = "1";
-        int expectedTimesRepoIsInvoked = 2;
-        string expectedErrorMessage1 = ProviderCourseValidator.ProviderCourseNotFoundErrorMessage;
+        int expectedTimesRepoIsInvoked = 1;
+        string expectedErrorMessage1 = ProviderCourseValidator.MustBeAddedToTheProviderProfileValidationMessage;
         var query = new GetProviderCourseQuery(ukprn, larsCode);
         var repoMockProvideCourse = new Mock<IProviderCoursesReadRepository>();
         var repoMock = new Mock<IProvidersReadRepository>();
         repoMock.Setup(r => r.GetByUkprn(It.IsAny<int>())).ReturnsAsync(new Provider());
-        repoMockProvideCourse.Setup(x => x.GetProviderCourse(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync((Domain.Entities.ProviderCourse)null);
+        repoMockProvideCourse.Setup(x => x.GetProviderCourseByUkprn(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync((Domain.Entities.ProviderCourse)null);
         var sut = new GetProviderCourseQueryValidator(repoMock.Object, repoMockProvideCourse.Object, _standardsReadRepositoryMock.Object, _providerCourseTypesReadRepositoryMock.Object, _providerAllowedCoursesRepositoryMock.Object);
 
         var result = await sut.ValidateAsync(query);
@@ -111,7 +111,7 @@ public class ProviderCourseQueryValidatorTests
         providersRepo.Setup(x => x.GetByUkprn(It.IsAny<int>())).ReturnsAsync(new Provider());
 
         var providerCoursesRepo = new Mock<IProviderCoursesReadRepository>();
-        providerCoursesRepo.Setup(x => x.GetProviderCourse(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
+        providerCoursesRepo.Setup(x => x.GetProviderCourseByUkprn(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
 
         var sut = new GetProviderCourseQueryValidator(providersRepo.Object, providerCoursesRepo.Object, _standardsReadRepositoryMock.Object, _providerCourseTypesReadRepositoryMock.Object, _providerAllowedCoursesRepositoryMock.Object);
 
@@ -142,7 +142,7 @@ public class ProviderCourseQueryValidatorTests
         providersRepo.Setup(x => x.GetByUkprn(It.IsAny<int>())).ReturnsAsync(new Provider());
 
         var providerCoursesRepo = new Mock<IProviderCoursesReadRepository>();
-        providerCoursesRepo.Setup(x => x.GetProviderCourse(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
+        providerCoursesRepo.Setup(x => x.GetProviderCourseByUkprn(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
 
         var sut = new GetProviderCourseQueryValidator(providersRepo.Object, providerCoursesRepo.Object, _standardsReadRepositoryMock.Object, _providerCourseTypesReadRepositoryMock.Object, _providerAllowedCoursesRepositoryMock.Object);
 
@@ -173,7 +173,7 @@ public class ProviderCourseQueryValidatorTests
         providersRepo.Setup(x => x.GetByUkprn(It.IsAny<int>())).ReturnsAsync(new Provider());
 
         var providerCoursesRepo = new Mock<IProviderCoursesReadRepository>();
-        providerCoursesRepo.Setup(x => x.GetProviderCourse(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
+        providerCoursesRepo.Setup(x => x.GetProviderCourseByUkprn(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
 
         var sut = new GetProviderCourseQueryValidator(providersRepo.Object, providerCoursesRepo.Object, _standardsReadRepositoryMock.Object, _providerCourseTypesReadRepositoryMock.Object, _providerAllowedCoursesRepositoryMock.Object);
 
@@ -198,7 +198,7 @@ public class ProviderCourseQueryValidatorTests
         providersRepo.Setup(x => x.GetByUkprn(It.IsAny<int>())).ReturnsAsync(new Provider());
 
         var providerCoursesRepo = new Mock<IProviderCoursesReadRepository>();
-        providerCoursesRepo.Setup(x => x.GetProviderCourse(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
+        providerCoursesRepo.Setup(x => x.GetProviderCourseByUkprn(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
 
         var sut = new GetProviderCourseQueryValidator(providersRepo.Object, providerCoursesRepo.Object, _standardsReadRepositoryMock.Object, _providerCourseTypesReadRepositoryMock.Object, _providerAllowedCoursesRepositoryMock.Object);
 
