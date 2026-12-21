@@ -34,7 +34,7 @@ public class ProviderContactsWriteRepository : IProviderContactsWriteRepository
             {
                 var providerCourses = await _roatpDataContext
                     .ProviderCourses
-                    .Where(c => c.Provider.Ukprn == ukprn && providerCourseIds.Contains(c.Id))
+                    .Where(c => !c.IsDeleted && c.Provider.Ukprn == ukprn && providerCourseIds.Contains(c.Id))
                     .ToListAsync();
 
                 await _roatpDataContext.ProviderContacts.AddAsync(providerContact);
