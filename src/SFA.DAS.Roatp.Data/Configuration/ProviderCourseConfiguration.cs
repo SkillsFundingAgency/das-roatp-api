@@ -27,7 +27,7 @@ namespace SFA.DAS.Roatp.Data.Configuration
                 .WithOne(l => l.ProviderCourse)
                 .HasPrincipalKey(c => c.Id)
                 .HasForeignKey(l => l.ProviderCourseId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(c => c.Standard)
                 .WithMany(c => c.ProviderCourses)
