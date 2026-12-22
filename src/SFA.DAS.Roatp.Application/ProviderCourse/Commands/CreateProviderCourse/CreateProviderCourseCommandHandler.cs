@@ -13,36 +13,26 @@ using SFA.DAS.Roatp.Domain.Models;
 
 namespace SFA.DAS.Roatp.Application.ProviderCourse.Commands.CreateProviderCourse
 {
-    public class CreateProviderCourseCommandHandler : IRequestHandler<CreateProviderCourseCommand, ValidatedResponse<int>>
+    public class CreateProviderCourseCommandHandler(
+        IProviderLocationsReadRepository _providerLocationsReadRepository,
+        IProvidersReadRepository _providersReadRepository,
+        IProviderCoursesReadRepository _providerCoursesReadRepository,
+        IProviderCoursesWriteRepository _providerCoursesWriteRepository,
+        ILogger<CreateProviderCourseCommandHandler> _logger,
+        IRegionsReadRepository _regionsReadRepository) : IRequestHandler<CreateProviderCourseCommand, ValidatedResponse<int>>
     {
-        private readonly IProvidersReadRepository _providersReadRepository;
-        private readonly IProviderLocationsReadRepository _providerLocationsReadRepository;
-        private readonly IProviderCoursesWriteRepository _providerCoursesWriteRepository;
-        private readonly IRegionsReadRepository _regionsReadRepository;
-        private readonly ILogger<CreateProviderCourseCommandHandler> _logger;
-
-        public CreateProviderCourseCommandHandler(
-            IProviderLocationsReadRepository providerLocationsReadRepository,
-            IProvidersReadRepository providersReadRepository,
-            IProviderCoursesWriteRepository providerCoursesWriteRepository,
-            ILogger<CreateProviderCourseCommandHandler> logger,
-            IRegionsReadRepository regionsReadRepository)
-        {
-            _providerLocationsReadRepository = providerLocationsReadRepository;
-            _providersReadRepository = providersReadRepository;
-            _providerCoursesWriteRepository = providerCoursesWriteRepository;
-            _logger = logger;
-            _regionsReadRepository = regionsReadRepository;
-        }
-
         public async Task<ValidatedResponse<int>> Handle(CreateProviderCourseCommand request, CancellationToken cancellationToken)
         {
             var provider = await _providersReadRepository.GetByUkprn(request.Ukprn);
 
-            _logger.LogInformation("Adding course: {Larscode} to provider: {Ukprn} with id:{Providerid}", request.LarsCode, request.Ukprn, provider.Id);
+            _logger.LogInformation("Adding course: {LarsCode} to provider: {Ukprn} with id:{ProviderId}", request.LarsCode, request.Ukprn, provider.Id);
 
-            Domain.Entities.ProviderCourse providerCourse = request;
-            providerCourse.ProviderId = provider.Id;
+            var existingProviderCourse = await _providerCoursesReadRepository.GetProviderCourseByUkprn(request.Ukprn, request.LarsCode);
+            var restoreDeletedCourse = existingProviderCourse != null && existingProviderCourse.IsDeleted;
+            var providerCourse = restoreDeletedCourse
+                ? RestoreDeletedProviderCourse(existingProviderCourse, request)
+                : CreateNewProviderCourse(request, provider.Id);
+
             var allProviderLocations = await _providerLocationsReadRepository.GetAllProviderLocations(request.Ukprn);
 
             if (request.HasNationalDeliveryOption)
@@ -56,12 +46,39 @@ namespace SFA.DAS.Roatp.Application.ProviderCourse.Commands.CreateProviderCourse
                 await AddRegionalLocationsToProviderCourse(request, provider.Id, allProviderLocations, providerCourse);
             }
 
-            await ProcessProviderLocations(request, providerCourse);
+            ProcessProviderLocations(request, providerCourse, allProviderLocations);
 
-            await _providerCoursesWriteRepository.CreateProviderCourse(providerCourse, request.Ukprn, request.UserId, request.UserDisplayName, AuditEventTypes.CreateProviderCourse);
+            if (restoreDeletedCourse)
+            {
+                await _providerCoursesWriteRepository.RestoreProviderCourse(providerCourse, request.Ukprn, request.UserId, request.UserDisplayName, AuditEventTypes.CreateProviderCourse);
+            }
+            else
+            {
+                await _providerCoursesWriteRepository.CreateProviderCourse(providerCourse, request.Ukprn, request.UserId, request.UserDisplayName, AuditEventTypes.CreateProviderCourse);
+            }
 
-            _logger.LogInformation("Added course:{Larscode} with id:{Providercourseid} for provider: {Ukprn}", request.LarsCode, providerCourse.Id, request.Ukprn);
+            _logger.LogInformation("Added course:{LarsCode} with id:{ProviderCourseId} for provider: {Ukprn}", request.LarsCode, providerCourse.Id, request.Ukprn);
             return new ValidatedResponse<int>(providerCourse.Id);
+        }
+
+        private static Domain.Entities.ProviderCourse CreateNewProviderCourse(CreateProviderCourseCommand request, int providerId)
+        {
+            Domain.Entities.ProviderCourse providerCourse = request;
+            providerCourse.ProviderId = providerId;
+            return providerCourse;
+        }
+
+        private static Domain.Entities.ProviderCourse RestoreDeletedProviderCourse(Domain.Entities.ProviderCourse existingProviderCourse, CreateProviderCourseCommand request)
+        {
+            existingProviderCourse.DeletedDate = null;
+            existingProviderCourse.IsDeleted = false;
+            existingProviderCourse.ContactUsEmail = request.ContactUsEmail;
+            existingProviderCourse.ContactUsPhoneNumber = request.ContactUsPhoneNumber;
+            existingProviderCourse.StandardInfoUrl = request.StandardInfoUrl;
+            existingProviderCourse.IsApprovedByRegulator = request.IsApprovedByRegulator;
+            existingProviderCourse.HasOnlineDeliveryOption = request.HasOnlineDeliveryOption;
+            existingProviderCourse.Locations = [];
+            return existingProviderCourse;
         }
 
         private async Task AddRegionalLocationsToProviderCourse(CreateProviderCourseCommand request, int providerId, List<ProviderLocation> allProviderLocations, Domain.Entities.ProviderCourse providerCourse)
@@ -95,17 +112,15 @@ namespace SFA.DAS.Roatp.Application.ProviderCourse.Commands.CreateProviderCourse
             }
             else
             {
-                _logger.LogInformation("Provider:{Ukprn} delivers course:{LarsCode} nationally, existing national location id:{Providerlocationid} will be used", request.Ukprn, request.LarsCode, nationalLocation.Id);
+                _logger.LogInformation("Provider:{Ukprn} delivers course:{LarsCode} nationally, existing national location id:{ProviderLocationId} will be used", request.Ukprn, request.LarsCode, nationalLocation.Id);
                 providerCourse.Locations.Add(new ProviderCourseLocation { NavigationId = Guid.NewGuid(), ProviderLocationId = nationalLocation.Id });
             }
         }
 
-
-        private async Task ProcessProviderLocations(CreateProviderCourseCommand request, Domain.Entities.ProviderCourse providerCourse)
+        private static void ProcessProviderLocations(CreateProviderCourseCommand request, Domain.Entities.ProviderCourse providerCourse, List<ProviderLocation> allProviderLocations)
         {
-            if (request.ProviderLocations != null && request.ProviderLocations.Any())
+            if (request.ProviderLocations != null && request.ProviderLocations.Count > 0)
             {
-                var allProviderLocations = await _providerLocationsReadRepository.GetAllProviderLocations(request.Ukprn);
                 foreach (var providerLocation in request.ProviderLocations)
                 {
                     var providerLocationToAdd =
