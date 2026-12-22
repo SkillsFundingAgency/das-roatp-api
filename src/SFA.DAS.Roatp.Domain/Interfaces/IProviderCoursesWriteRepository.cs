@@ -9,6 +9,8 @@ namespace SFA.DAS.Roatp.Domain.Interfaces
 
         Task<ProviderCourse> CreateProviderCourse(ProviderCourse providerCourse, int ukprn, string userId, string userDisplayName, string userAction);
 
+        Task<ProviderCourse> RestoreProviderCourse(ProviderCourse providerCourse, int ukprn, string userId, string userDisplayName, string userAction);
+
         Task Delete(int ukprn, string larscode, string userId, string userDisplayName, string userAction);
     }
 }

@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using FluentAssertions.Execution;
 using Moq;
 using NUnit.Framework;
 using SFA.DAS.Roatp.Application.Common;
@@ -208,5 +209,25 @@ public class ProviderCourseQueryValidatorTests
         // Assert
         result.IsValid.Should().BeTrue();
         result.Errors.Should().BeEmpty();
+    }
+
+    [Test]
+    public async Task WhenValidatingProviderCourse_AndCourseIsDeleted_ThenValidationFails()
+    {
+        var query = new GetProviderCourseQuery(10012002, "1");
+        var providersRepo = new Mock<IProvidersReadRepository>();
+        providersRepo.Setup(x => x.GetByUkprn(It.IsAny<int>())).ReturnsAsync(new Provider { Id = 7 });
+        var providerCoursesRepo = new Mock<IProviderCoursesReadRepository>();
+        providerCoursesRepo.Setup(x => x.GetProviderCourseByUkprn(10012002, "1")).ReturnsAsync(new Domain.Entities.ProviderCourse { IsDeleted = true });
+        var sut = new GetProviderCourseQueryValidator(providersRepo.Object, providerCoursesRepo.Object, _standardsReadRepositoryMock.Object, _providerCourseTypesReadRepositoryMock.Object, _providerAllowedCoursesRepositoryMock.Object);
+
+        var result = await sut.ValidateAsync(query);
+
+        using (new AssertionScope())
+        {
+            result.IsValid.Should().BeFalse();
+            result.Errors.Should().ContainSingle(error => error.ErrorMessage == ProviderCourseValidator.MustBeAddedToTheProviderProfileValidationMessage);
+            providerCoursesRepo.Verify(x => x.GetProviderCourseByUkprn(10012002, "1"), Times.Once);
+        }
     }
 }

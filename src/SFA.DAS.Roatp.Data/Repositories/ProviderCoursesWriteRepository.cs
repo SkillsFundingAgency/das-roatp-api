@@ -86,6 +86,49 @@ internal class ProviderCoursesWriteRepository : IProviderCoursesWriteRepository
         return providerCourse;
     }
 
+    public async Task<ProviderCourse> RestoreProviderCourse(ProviderCourse providerCourse, int ukprn, string userId, string userDisplayName, string userAction)
+    {
+        var existingProviderCourse = await _roatpDataContext.ProviderCourses
+            .Include(c => c.Locations)
+            .SingleAsync(c => c.Id == providerCourse.Id);
+
+        var strategy = _roatpDataContext.Database.CreateExecutionStrategy();
+
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await _roatpDataContext.Database.BeginTransactionAsync();
+            try
+            {
+                Audit audit = new(typeof(ProviderCourse).Name, existingProviderCourse.Id.ToString(), userId, userDisplayName, userAction, existingProviderCourse, providerCourse);
+
+                _roatpDataContext.Audits.Add(audit);
+
+                existingProviderCourse.DeletedDate = null;
+                existingProviderCourse.ContactUsEmail = providerCourse.ContactUsEmail;
+                existingProviderCourse.ContactUsPhoneNumber = providerCourse.ContactUsPhoneNumber;
+                existingProviderCourse.StandardInfoUrl = providerCourse.StandardInfoUrl;
+                existingProviderCourse.IsApprovedByRegulator = providerCourse.IsApprovedByRegulator;
+                existingProviderCourse.HasOnlineDeliveryOption = providerCourse.HasOnlineDeliveryOption;
+
+                foreach (var location in providerCourse.Locations)
+                {
+                    existingProviderCourse.Locations.Add(location);
+                }
+
+                await _roatpDataContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                _logger.LogError(ex, "ProviderCourse restore failed for Ukprn {Ukprn}, LarsCode {LarsCode} by UserId {UserId}", ukprn, providerCourse.LarsCode, userId);
+                throw;
+            }
+        });
+
+        return existingProviderCourse;
+    }
+
     public async Task Delete(int ukprn, string larscode, string userId, string userDisplayName, string userAction)
     {
         var strategy = _roatpDataContext.Database.CreateExecutionStrategy();
