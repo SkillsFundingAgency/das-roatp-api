@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -93,27 +93,44 @@ public class ProviderEditControllerTests
         result.Should().BeOfType<BadRequestObjectResult>();
     }
 
+    [Test]
+    public void WhenCreatingProvider_ThenReadsUserDetailsFromBody()
+    {
+        MethodInfo method = typeof(ProviderEditController).GetMethod(nameof(ProviderEditController.CreateProvider));
+        ParameterInfo model = method.GetParameters().Single();
+
+        using (new AssertionScope())
+        {
+            model.ParameterType.Should().Be<ProviderAddModel>();
+            model.GetCustomAttribute<FromBodyAttribute>().Should().NotBeNull();
+            model.GetCustomAttribute<FromQueryAttribute>().Should().BeNull();
+            typeof(ProviderAddModel).GetProperty(nameof(ProviderAddModel.UserId)).Should().NotBeNull();
+            typeof(ProviderAddModel).GetProperty(nameof(ProviderAddModel.UserDisplayName)).Should().NotBeNull();
+        }
+    }
+
     [Test, MoqAutoData]
-    public async Task CreateProvider_InvokesRequest(
+    public async Task WhenCreatingProvider_ThenReturnsCreated(
         [Frozen] Mock<IMediator> mediatorMock,
         [Greedy] ProviderEditController sut,
         ProviderAddModel model,
-        int providerId,
-        string userId,
-        string userDisplayName)
+        int providerId)
     {
         mediatorMock.Setup(m => m.Send(It.IsAny<CreateProviderCommand>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ValidatedResponse<int>(providerId));
 
-        var result = await sut.CreateProvider(model, userId, userDisplayName);
+        var result = await sut.CreateProvider(model);
 
-        (result as CreatedResult).Should().NotBeNull();
-        result.As<CreatedResult>().Location.Should().Be($"/providers/{model.Ukprn}");
-        mediatorMock.Verify(m => m.Send(It.Is<CreateProviderCommand>(c =>
-            c.Ukprn == model.Ukprn
-            && c.UserId == userId
-            && c.UserDisplayName == userDisplayName
-            && c.LegalName == model.LegalName
-            && c.TradingName == model.TradingName),
-            It.IsAny<CancellationToken>()));
+        using (new AssertionScope())
+        {
+            result.Should().BeOfType<CreatedResult>();
+            result.As<CreatedResult>().Location.Should().Be($"/providers/{model.Ukprn}");
+            mediatorMock.Verify(m => m.Send(It.Is<CreateProviderCommand>(c =>
+                c.Ukprn == model.Ukprn
+                && c.UserId == model.UserId
+                && c.UserDisplayName == model.UserDisplayName
+                && c.LegalName == model.LegalName
+                && c.TradingName == model.TradingName),
+                It.IsAny<CancellationToken>()));
+        }
     }
 }

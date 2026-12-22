@@ -56,13 +56,11 @@ public class ProviderEditController : ActionResponseControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(string), StatusCodes.Status201Created)]
-    public async Task<IActionResult> CreateProvider(ProviderAddModel providerAddModel, [FromQuery] string userId, [FromQuery] string userDisplayName)
+    public async Task<IActionResult> CreateProvider([FromBody] ProviderAddModel providerAddModel)
     {
         _logger.LogInformation("Inner API: Received command to add provider: {Ukprn}", providerAddModel.Ukprn);
 
         CreateProviderCommand command = providerAddModel;
-        command.UserId = userId;
-        command.UserDisplayName = userDisplayName;
 
         var response = await _mediator.Send(command);
 
