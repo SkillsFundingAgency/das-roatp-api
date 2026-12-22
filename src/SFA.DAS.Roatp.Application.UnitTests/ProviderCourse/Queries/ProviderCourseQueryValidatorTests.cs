@@ -212,7 +212,7 @@ public class ProviderCourseQueryValidatorTests
     }
 
     [Test]
-    public async Task WhenValidatingProviderCourse_AndCourseIsDeleted_ThenValidationFails()
+    public async Task WhenGettingProviderCourse_AndCourseIsDeleted_ThenValidationFails()
     {
         var query = new GetProviderCourseQuery(10012002, "1");
         var providersRepo = new Mock<IProvidersReadRepository>();
