@@ -15,6 +15,7 @@
     [DeletedDate] DATETIME2 NULL,
     [IsDeleted] AS CAST(CASE WHEN [DeletedDate] IS NULL THEN 0 ELSE 1 END AS BIT) PERSISTED,
     CONSTRAINT PK_ProviderCourse PRIMARY KEY (Id),
+    CONSTRAINT UK_ProviderCourse_ProviderId_LarsCode UNIQUE (ProviderId, LarsCode),
     CONSTRAINT FK_ProviderCourse_Provider FOREIGN KEY (ProviderId) REFERENCES [Provider] (Id)
 );
 GO
