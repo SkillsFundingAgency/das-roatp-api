@@ -16,7 +16,11 @@ namespace SFA.DAS.Roatp.Application.ProviderCourseLocations.Commands.AddNational
         {
             Include(new UkprnValidator(providersReadRepository));
 
-            Include(new ProviderCourseValidator(providersReadRepository, providerCoursesReadRepository));
+            RuleFor(x => x.LarsCode)
+                .Cascade(CascadeMode.Stop)
+                .NotEmpty()
+                .WithMessage(ProviderCourseValidator.InvalidLarsCodeErrorMessage)
+                .MustBeAddedToTheProviderProfile(providerCoursesReadRepository);
 
             Include(new UserInfoValidator());
 

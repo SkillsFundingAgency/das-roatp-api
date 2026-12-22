@@ -19,12 +19,15 @@ namespace SFA.DAS.Roatp.Data.Configuration
             builder.Property(p => p.ContactUsEmail).HasMaxLength(500);
             builder.Property(p => p.ContactUsPhoneNumber).HasMaxLength(20);
             builder.Property(p => p.IsImported).IsRequired();
+            builder.Property(p => p.IsDeleted)
+                .HasComputedColumnSql("CAST(CASE WHEN [DeletedDate] IS NULL THEN 0 ELSE 1 END AS BIT)", stored: true)
+                .ValueGeneratedOnAddOrUpdate();
 
             builder.HasMany(c => c.Locations)
                 .WithOne(l => l.ProviderCourse)
                 .HasPrincipalKey(c => c.Id)
                 .HasForeignKey(l => l.ProviderCourseId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(c => c.Standard)
                 .WithMany(c => c.ProviderCourses)

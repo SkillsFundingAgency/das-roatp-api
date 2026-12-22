@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using FluentAssertions;
+using FluentAssertions.Execution;
 using FluentValidation.TestHelper;
 using Moq;
 using NUnit.Framework;
@@ -41,7 +43,7 @@ public class UpsertProviderCourseForecastsCommandValidatorTests
         // Act
         var result = await sut.TestValidateAsync(command, options => options.IncludeProperties(nameof(UpsertProviderCourseForecastsCommand.LarsCode)));
         // Assert
-        result.ShouldHaveValidationErrorFor(c => c.LarsCode).WithErrorMessage(ShortCourseValidator.MustBeAddedToTheProviderProfileValidationMessage);
+        result.ShouldHaveValidationErrorFor(c => c.LarsCode).WithErrorMessage(ProviderCourseValidator.MustBeAddedToTheProviderProfileValidationMessage);
     }
 
     [Test]
@@ -56,6 +58,23 @@ public class UpsertProviderCourseForecastsCommandValidatorTests
         var result = await sut.TestValidateAsync(command, options => options.IncludeProperties(nameof(UpsertProviderCourseForecastsCommand.LarsCode)));
         // Assert
         result.ShouldNotHaveValidationErrorFor(c => c.LarsCode);
+    }
+
+    [Test]
+    public async Task WhenValidatingForecast_AndCourseIsDeleted_ThenValidationFails()
+    {
+        var providerCoursesReadRepositoryMock = new Mock<IProviderCoursesReadRepository>();
+        providerCoursesReadRepositoryMock.Setup(x => x.GetProviderCourseByUkprn(ValidUkprn, ValidLarsCode)).ReturnsAsync(new Domain.Entities.ProviderCourse { IsDeleted = true });
+        var sut = GetValidator(providerCoursesReadRepositoryMock);
+        var command = new UpsertProviderCourseForecastsCommand(ValidUkprn, ValidLarsCode, [ValidForecast]);
+
+        var result = await sut.TestValidateAsync(command, options => options.IncludeProperties(nameof(UpsertProviderCourseForecastsCommand.LarsCode)));
+
+        using (new AssertionScope())
+        {
+            result.IsValid.Should().BeFalse();
+            result.ShouldHaveValidationErrorFor(c => c.LarsCode).WithErrorMessage(ProviderCourseValidator.MustBeAddedToTheProviderProfileValidationMessage);
+        }
     }
 
     [Test]

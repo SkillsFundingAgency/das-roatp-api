@@ -1,26 +1,20 @@
 ﻿using FluentValidation;
 using SFA.DAS.Roatp.Domain.Interfaces;
 
-namespace SFA.DAS.Roatp.Application.Common
-{
-    public class ProviderCourseValidator : AbstractValidator<IProviderCourseValidator>
-    {
-        public const string InvalidLarsCodeErrorMessage = "Invalid larsCode";
-        public const string ProviderCourseNotFoundErrorMessage = "No provider course found with given ukprn and larsCode";
+namespace SFA.DAS.Roatp.Application.Common;
 
-        public ProviderCourseValidator(IProvidersReadRepository providersReadRepository, IProviderCoursesReadRepository providerCoursesReadRepository)
+public static class ProviderCourseValidator
+{
+    public const string InvalidLarsCodeErrorMessage = "Invalid larsCode";
+    public const string MustBeAddedToTheProviderProfileValidationMessage = "The course must be added to the provider profile";
+
+    public static IRuleBuilderOptions<T, string> MustBeAddedToTheProviderProfile<T>(this IRuleBuilder<T, string> ruleBuilder, IProviderCoursesReadRepository providerCoursesReadRepository) where T : IProviderCourseValidator
+    {
+        return ruleBuilder.MustAsync(async (context, larsCode, cancellation) =>
         {
-            RuleFor(x => x.LarsCode)
-               .Cascade(CascadeMode.Stop)
-               .NotEmpty().WithMessage(InvalidLarsCodeErrorMessage)
-               .MustAsync(async (model, larsCode, cancellation) =>
-               {
-                   var provider = await providersReadRepository.GetByUkprn(model.Ukprn);
-                   if (provider == null) return false;
-                   var providerCourse = await providerCoursesReadRepository.GetProviderCourse(provider.Id, larsCode);
-                   return providerCourse != null;
-               })
-               .WithMessage(ProviderCourseNotFoundErrorMessage);
-        }
+            var providerCourse = await providerCoursesReadRepository.GetProviderCourseByUkprn(context.Ukprn, larsCode);
+
+            return providerCourse != null && !providerCourse.IsDeleted;
+        }).WithMessage(MustBeAddedToTheProviderProfileValidationMessage);
     }
 }

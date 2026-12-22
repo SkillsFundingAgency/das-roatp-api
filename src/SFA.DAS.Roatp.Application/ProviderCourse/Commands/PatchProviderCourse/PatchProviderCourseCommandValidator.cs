@@ -33,7 +33,11 @@ public class PatchProviderCourseCommandValidator : AbstractValidator<PatchProvid
     {
         Include(new UkprnValidator(providersReadRepository));
 
-        Include(new ProviderCourseValidator(providersReadRepository, providerCoursesReadRepository));
+        RuleFor(x => x.LarsCode)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .WithMessage(ProviderCourseValidator.InvalidLarsCodeErrorMessage)
+            .MustBeAddedToTheProviderProfile(providerCoursesReadRepository);
 
         RuleFor(c => c.Patch.Operations.Count).GreaterThan(0).WithMessage(NoPatchOperationsPresentErrorMessage);
 

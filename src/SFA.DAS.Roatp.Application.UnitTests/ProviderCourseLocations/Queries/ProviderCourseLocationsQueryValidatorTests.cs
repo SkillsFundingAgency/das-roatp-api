@@ -22,7 +22,7 @@ namespace SFA.DAS.Roatp.Application.UnitTests.ProviderCourseLocations.Queries
             var repoMock = new Mock<IProvidersReadRepository>();
             var repoMockProvideCourses = new Mock<IProviderCoursesReadRepository>();
             repoMock.Setup(x => x.GetByUkprn(It.IsAny<int>())).ReturnsAsync(new Provider());
-            repoMockProvideCourses.Setup(x => x.GetProviderCourse(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
+            repoMockProvideCourses.Setup(x => x.GetProviderCourseByUkprn(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
             var sut = new GetProviderCourseLocationsQueryValidator(repoMock.Object, repoMockProvideCourses.Object);
 
             var result = await sut.ValidateAsync(query);
@@ -57,13 +57,13 @@ namespace SFA.DAS.Roatp.Application.UnitTests.ProviderCourseLocations.Queries
         {
             int ukprn = 10012002;
             string larsCode = "1";
-            int expectedTimesRepoIsInvoked = 2;
-            string expectedErrorMessage1 = ProviderCourseValidator.ProviderCourseNotFoundErrorMessage;
+            int expectedTimesRepoIsInvoked = 1;
+            string expectedErrorMessage1 = ProviderCourseValidator.MustBeAddedToTheProviderProfileValidationMessage;
             var query = new GetProviderCourseLocationsQuery(ukprn, larsCode);
             var repoMockProvideCourse = new Mock<IProviderCoursesReadRepository>();
             var repoMock = new Mock<IProvidersReadRepository>();
             repoMock.Setup(r => r.GetByUkprn(It.IsAny<int>())).ReturnsAsync(new Provider());
-            repoMockProvideCourse.Setup(x => x.GetProviderCourse(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync((Domain.Entities.ProviderCourse)null);
+            repoMockProvideCourse.Setup(x => x.GetProviderCourseByUkprn(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync((Domain.Entities.ProviderCourse)null);
             var sut = new GetProviderCourseLocationsQueryValidator(repoMock.Object, repoMockProvideCourse.Object);
 
             var result = await sut.ValidateAsync(query);

@@ -30,7 +30,7 @@ namespace SFA.DAS.Roatp.Application.UnitTests.ProviderCourseLocations.Commands.A
 
             _providerCoursesReadRepositoryMock = new Mock<IProviderCoursesReadRepository>();
             _providerCoursesReadRepositoryMock
-                .Setup(x => x.GetProviderCourse(It.IsAny<int>(), It.IsAny<string>()))
+                .Setup(x => x.GetProviderCourseByUkprn(It.IsAny<int>(), It.IsAny<string>()))
                 .ReturnsAsync(new Domain.Entities.ProviderCourse());
 
             _command = new AddNationalLocationToProviderCourseLocationsCommand(10012002, "123", "user", "userDisplayName");

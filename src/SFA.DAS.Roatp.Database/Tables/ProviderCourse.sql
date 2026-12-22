@@ -12,6 +12,8 @@
     [CreatedDate] DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
     [HasOnlineDeliveryOption] Bit DEFAULT 0 NOT NULL,
     [Ukprn] INT NULL,
+    [DeletedDate] DATETIME2 NULL,
+    [IsDeleted] AS CAST(CASE WHEN [DeletedDate] IS NULL THEN 0 ELSE 1 END AS BIT) PERSISTED,
     CONSTRAINT PK_ProviderCourse PRIMARY KEY (Id),
     CONSTRAINT UK_ProviderCourse_ProviderId_LarsCode UNIQUE (ProviderId, LarsCode),
     CONSTRAINT FK_ProviderCourse_Provider FOREIGN KEY (ProviderId) REFERENCES [Provider] (Id)
@@ -20,13 +22,11 @@ GO
 
 CREATE NONCLUSTERED INDEX IX_ProviderCourse_StatusId_ProviderTypeId
 ON [dbo].[ProviderCourse] ([LarsCode],[ProviderId])
-INCLUDE ([Id],[CreatedDate]);
+INCLUDE ([Id],[CreatedDate],[IsDeleted]);
 GO
-
 
 CREATE UNIQUE INDEX IXU_ProviderCourse_Ukprn_LarsCode 
 ON [dbo].[ProviderCourse] ([Ukprn],[Larscode])
-INCLUDE ([ProviderId])
-WHERE [Ukprn] IS NOT NULL;
+INCLUDE ([ProviderId],[IsDeleted])
+WHERE [Ukprn] IS NOT NULL AND [DeletedDate] IS NULL;
 GO
-

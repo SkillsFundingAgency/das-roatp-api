@@ -10,7 +10,11 @@ namespace SFA.DAS.Roatp.Application.ProviderCourseLocations.Commands.BulkDelete
         {
             Include(new UkprnValidator(providersReadRepository));
 
-            Include(new ProviderCourseValidator(providersReadRepository, providerCoursesReadRepository));
+            RuleFor(x => x.LarsCode)
+                .Cascade(CascadeMode.Stop)
+                .NotEmpty()
+                .WithMessage(ProviderCourseValidator.InvalidLarsCodeErrorMessage)
+                .MustBeAddedToTheProviderProfile(providerCoursesReadRepository);
 
             Include(new UserInfoValidator());
 

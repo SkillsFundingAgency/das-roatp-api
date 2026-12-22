@@ -10,7 +10,6 @@ public static class ShortCourseValidator
 {
     public const string MustBeAShortCourseTypeValidationMessage = "LARS code must be a valid short course";
     public const string MustBeAllowedToDeliverTheShortCourseValidationMessage = "Either the provider is not allowed to deliver ShortCourse or is not allowed to deliver the Course";
-    public const string MustBeAddedToTheProviderProfileValidationMessage = "The course must be added to the provider profile";
 
     public static IRuleBuilderOptions<T, string> MustBeAShortCourseType<T>(this IRuleBuilder<T, string> ruleBuilder, IStandardsReadRepository standardsReadRepository) where T : ILarsCode
     {
@@ -36,15 +35,5 @@ public static class ShortCourseValidator
 
             return courseTypes.Any(ct => ct.CourseType == standard.CourseType) && allowedCourses.Any(ac => ac.LarsCode.Equals(larsCode, StringComparison.OrdinalIgnoreCase));
         }).WithMessage(MustBeAllowedToDeliverTheShortCourseValidationMessage);
-    }
-
-    public static IRuleBuilderOptions<T, string> MustBeAddedToTheProviderProfile<T>(this IRuleBuilder<T, string> ruleBuilder, IProviderCoursesReadRepository providerCoursesReadRepository) where T : IProviderCourseValidator
-    {
-        return ruleBuilder.MustAsync(async (context, larsCode, cancellation) =>
-        {
-            var providerCourse = await providerCoursesReadRepository.GetProviderCourseByUkprn(context.Ukprn, larsCode);
-
-            return providerCourse != null;
-        }).WithMessage(MustBeAddedToTheProviderProfileValidationMessage);
     }
 }

@@ -52,7 +52,7 @@ internal class ProviderCoursesReadRepository : IProviderCoursesReadRepository
              .Include(pc => pc.Locations)
              .Include(pc => pc.Provider)
              .Include(pc => pc.ProviderAllowedCourse)
-             .Where(pc => pc.Provider.Ukprn == ukprn && pc.Provider.ProviderCourseTypes.Any(pct => pct.CourseType == pc.Standard.CourseType))
+             .Where(pc => !pc.IsDeleted && pc.Provider.Ukprn == ukprn && pc.Provider.ProviderCourseTypes.Any(pct => pct.CourseType == pc.Standard.CourseType))
              .AsNoTracking().ToListAsync();
     }
 
@@ -72,7 +72,7 @@ internal class ProviderCoursesReadRepository : IProviderCoursesReadRepository
         return await _roatpDataContext
             .ProviderCourses
             .Include(pc => pc.Provider)
-            .Where(pc => pc.Standard.CourseType == CourseType.ShortCourse)
+            .Where(pc => !pc.IsDeleted && pc.Standard.CourseType == CourseType.ShortCourse)
             .AsNoTracking()
             .Select(s => new UkprnLarsCodeModel(s.Provider.Ukprn, s.LarsCode))
             .ToListAsync(cancellationToken);

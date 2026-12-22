@@ -33,7 +33,7 @@ public class PatchProviderCourseCommandValidatorTests
         _providersReadRepo = new Mock<IProvidersReadRepository>();
         _providerCoursesReadRepo = new Mock<IProviderCoursesReadRepository>();
         _providersReadRepo.Setup(x => x.GetByUkprn(It.IsAny<int>())).ReturnsAsync(new Provider());
-        _providerCoursesReadRepo.Setup(x => x.GetProviderCourse(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
+        _providerCoursesReadRepo.Setup(x => x.GetProviderCourseByUkprn(It.IsAny<int>(), It.IsAny<string>())).ReturnsAsync(new Domain.Entities.ProviderCourse());
 
     }
 

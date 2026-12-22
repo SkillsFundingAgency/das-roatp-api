@@ -18,6 +18,8 @@ public class ProviderCourse
     public bool HasOnlineDeliveryOption { get; set; }
     public int? Ukprn { get; set; }
     public DateTime CreatedDate { get; set; }
+    public DateTime? DeletedDate { get; set; }
+    public bool IsDeleted { get; set; }
     public virtual Provider Provider { get; set; }
     public virtual Standard Standard { get; set; }
     public virtual List<ProviderCourseLocation> Locations { get; set; } = new List<ProviderCourseLocation>();

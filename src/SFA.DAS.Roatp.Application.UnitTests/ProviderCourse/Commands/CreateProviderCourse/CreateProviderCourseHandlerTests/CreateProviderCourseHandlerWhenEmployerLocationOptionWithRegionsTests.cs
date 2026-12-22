@@ -19,6 +19,7 @@ namespace SFA.DAS.Roatp.Application.UnitTests.ProviderCourse.Commands.CreateProv
         public async Task Handle_HasSelectedExistingSubregions_UsesExistingProviderLocationId(
         [Frozen] Mock<IProvidersReadRepository> providersReadRepositoryMock,
         [Frozen] Mock<IProviderLocationsReadRepository> providerLocationsReadRepositoryMock,
+        [Frozen] Mock<IProviderCoursesReadRepository> providerCoursesReadRepositoryMock,
         [Frozen] Mock<IProviderCoursesWriteRepository> providerCoursesWriteRepositoryMock,
         CreateProviderCourseCommandHandler sut,
         CreateProviderCourseCommand command,
@@ -30,6 +31,7 @@ namespace SFA.DAS.Roatp.Application.UnitTests.ProviderCourse.Commands.CreateProv
             command.ProviderLocations = null;
             command.SubregionIds = new List<int> { providerLocation.RegionId.GetValueOrDefault() };
             providersReadRepositoryMock.Setup(p => p.GetByUkprn(command.Ukprn)).ReturnsAsync(provider);
+            providerCoursesReadRepositoryMock.Setup(p => p.GetProviderCourseByUkprn(command.Ukprn, command.LarsCode)).ReturnsAsync((Domain.Entities.ProviderCourse)null);
             providerLocationsReadRepositoryMock.Setup(p => p.GetAllProviderLocations(command.Ukprn)).ReturnsAsync(new List<ProviderLocation>() { providerLocation });
 
             await sut.Handle(command, new CancellationToken());
@@ -41,6 +43,7 @@ namespace SFA.DAS.Roatp.Application.UnitTests.ProviderCourse.Commands.CreateProv
         public async Task Handle_HasSelectedNonExistingSubregions_CreatesNewProviderLocation(
             [Frozen] Mock<IProvidersReadRepository> providersReadRepositoryMock,
             [Frozen] Mock<IProviderLocationsReadRepository> providerLocationsReadRepositoryMock,
+            [Frozen] Mock<IProviderCoursesReadRepository> providerCoursesReadRepositoryMock,
             [Frozen] Mock<IProviderCoursesWriteRepository> providerCoursesWriteRepositoryMock,
             [Frozen] Mock<IRegionsReadRepository> regionsReadRepositoryMock,
             CreateProviderCourseCommandHandler sut,
@@ -55,6 +58,7 @@ namespace SFA.DAS.Roatp.Application.UnitTests.ProviderCourse.Commands.CreateProv
             command.SubregionIds = new List<int> { region.Id };
             regionsReadRepositoryMock.Setup(r => r.GetAllRegions()).ReturnsAsync(new List<Region> { region });
             providersReadRepositoryMock.Setup(p => p.GetByUkprn(command.Ukprn)).ReturnsAsync(provider);
+            providerCoursesReadRepositoryMock.Setup(p => p.GetProviderCourseByUkprn(command.Ukprn, command.LarsCode)).ReturnsAsync((Domain.Entities.ProviderCourse)null);
             providerLocationsReadRepositoryMock.Setup(p => p.GetAllProviderLocations(command.Ukprn)).ReturnsAsync(new List<ProviderLocation>() { providerLocation });
 
             await sut.Handle(command, new CancellationToken());

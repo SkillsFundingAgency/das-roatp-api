@@ -1,4 +1,6 @@
 ﻿using AutoFixture;
+using FluentAssertions;
+using FluentAssertions.Execution;
 using NUnit.Framework;
 using SFA.DAS.Roatp.Data.Repositories;
 using SFA.DAS.Roatp.Data.UnitTests.Setup;
@@ -76,6 +78,31 @@ public class GetAllShortCoursesTests
         Assert.That(result.Count, Is.EqualTo(0));
     }
 
+    [Test]
+    public async Task WhenGettingAllShortCourses_AndCourseIsDeleted_ThenDeletedCourseIsExcluded()
+    {
+        using var context = RoatpDataContextFactory.CreateInMemoryContext();
+        var provider = CreateProviderWithUkprn(4001);
+        var activeShortCourse = CreateStandardWithCourseType(CourseType.ShortCourse);
+        var deletedShortCourse = CreateStandardWithCourseType(CourseType.ShortCourse);
+
+        context.ProviderCourses.AddRange(
+            CreateProviderCourse(provider, activeShortCourse),
+            CreateProviderCourse(provider, deletedShortCourse, isDeleted: true)
+        );
+
+        await context.SaveChangesAsync();
+
+        var repo = new ProviderCoursesReadRepository(context);
+        var result = await repo.GetAllShortCourses(CancellationToken.None);
+
+        using (new AssertionScope())
+        {
+            result.Should().ContainSingle();
+            result.Single().Should().BeEquivalentTo(new { Ukprn = 4001, LarsCode = activeShortCourse.LarsCode });
+        }
+    }
+
     private Provider CreateProviderWithUkprn(int ukprn)
         => _fixture
         .Build<Provider>()
@@ -96,11 +123,13 @@ public class GetAllShortCoursesTests
         .Without(s => s.ProviderAllowedCourses)
         .Create();
 
-    private ProviderCourse CreateProviderCourse(Provider provider, Standard course)
+    private ProviderCourse CreateProviderCourse(Provider provider, Standard course, bool isDeleted = false)
         => _fixture
         .Build<ProviderCourse>()
         .With(pc => pc.Provider, provider)
         .With(pc => pc.Standard, course)
+        .With(pc => pc.IsDeleted, isDeleted)
+        .With(pc => pc.DeletedDate, isDeleted ? DateTime.UtcNow : null)
         .Without(pc => pc.Locations)
         .Create();
 }
